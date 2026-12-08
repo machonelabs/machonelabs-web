@@ -4,6 +4,21 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 type After = { kicker: string; title: string; text: string };
 
+/** True when WebGL runs on real graphics hardware (not a software rasteriser). */
+function hasGpu() {
+  try {
+    const c = document.createElement("canvas");
+    const gl = (c.getContext("webgl2") || c.getContext("webgl")) as WebGLRenderingContext | null;
+    if (!gl) return false;
+    const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+    const name = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Pinned, full-screen hero. The headline sits over a live 3D sky; scrolling
  * plays the story (accelerate → sound barrier → streak off) and then reveals
@@ -57,6 +72,11 @@ export function HeroSky({ children, after, label, hint }: { children: ReactNode;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let dispose: (() => void) | undefined;
     let cancelled = false;
+    // Only download three.js when there's a real GPU to run it.
+    if (!hasGpu()) {
+      section.current?.setAttribute("data-still", "");
+      return;
+    }
     const boot = () =>
       import("./scene")
         .then(({ createSky, TUNE }) => {
