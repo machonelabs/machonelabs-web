@@ -36,22 +36,50 @@ export function Bento() {
         </header>
         <div className="demo-phone" aria-hidden="true">
           <div className="phone-notch" />
+          <div className="phone-head">
+            <small>Thursday</small>
+            <b>Today&apos;s bookings</b>
+          </div>
+          <div className="phone-days">
+            <span>Mon</span>
+            <span>Tue</span>
+            <span>Wed</span>
+            <span className="on">Thu</span>
+            <span>Fri</span>
+          </div>
           <div className="phone-row r1">
-            <b>Haircut</b>
+            <i className="av a1">S</i>
+            <div>
+              <b>Sarah · Haircut</b>
+              <small>45 min</small>
+            </div>
             <span>10:00</span>
           </div>
           <div className="phone-row r2">
-            <b>Colour</b>
+            <i className="av a2">M</i>
+            <div>
+              <b>Marc · Colour</b>
+              <small>1 h 30</small>
+            </div>
             <span>11:30</span>
           </div>
           <div className="phone-row r3">
-            <b>Consult</b>
+            <i className="av a3">L</i>
+            <div>
+              <b>Léa · Consult</b>
+              <small>20 min</small>
+            </div>
             <span>14:00</span>
           </div>
           <div className="phone-row r4 accent">
-            <b>New</b>
+            <i className="av a4">+</i>
+            <div>
+              <b>New booking</b>
+              <small>Just now · paid online</small>
+            </div>
             <span>16:15</span>
           </div>
+          <div className="phone-btn">Book an appointment</div>
         </div>
       </article>
 
