@@ -653,6 +653,8 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
 
   draw(performance.now(), 0);
   if (!opts.reduced) start();
+  const w = window as unknown as { __sky?: unknown; __skyDebug?: unknown };
+  if (w.__sky === TUNE) w.__skyDebug = { scene, camera, jet, vaporCone, burner, renderer, THREE };
 
   return () => {
     stop();
