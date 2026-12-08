@@ -27,7 +27,7 @@ export function Header() {
             <i aria-hidden="true" />
             Taking new projects
           </span>
-          <a href="#plan" className="btn btn-light btn-sm header-cta">
+          <a href="#plan" className="btn btn-dark btn-sm header-cta">
             Talk to us
           </a>
           <details className="nav-mobile">
@@ -42,7 +42,7 @@ export function Header() {
                   {l.label}
                 </a>
               ))}
-              <a href="#plan" className="btn btn-light">
+              <a href="#plan" className="btn btn-dark">
                 Talk to us
               </a>
             </nav>

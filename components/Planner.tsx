@@ -181,7 +181,7 @@ export function Planner() {
             })}
           </div>
           <div className="planner-actions">
-            <button type="button" className="btn btn-light" disabled={!canNext} onClick={() => setStep((s) => s + 1)}>
+            <button type="button" className="btn btn-dark" disabled={!canNext} onClick={() => setStep((s) => s + 1)}>
               {step === STEPS.length - 1 ? "See my plan" : "Next"}
             </button>
           </div>
@@ -205,10 +205,10 @@ export function Planner() {
             ))}
           </ul>
           <div className="row-wrap">
-            <a className="btn btn-light" href={site.bookingUrl}>
+            <a className="btn btn-dark" href={site.bookingUrl}>
               Book a free 20-min call
             </a>
-            <a className="btn btn-ghost" href={`mailto:${site.email}?subject=${encodeURIComponent("Project idea")}`}>
+            <a className="btn btn-line" href={`mailto:${site.email}?subject=${encodeURIComponent("Project idea")}`}>
               Email us instead
             </a>
           </div>
@@ -224,7 +224,7 @@ export function Planner() {
                 <input type="email" name="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
               </label>
             </div>
-            <button type="submit" className="btn btn-accent">
+            <button type="submit" className="btn btn-orange">
               Send my answers
             </button>
           </form>

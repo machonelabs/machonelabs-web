@@ -66,7 +66,7 @@ export function FlightPath() {
           <div>
             <span className="eyebrow">How we work</span>
             <h2 id="process-title" className="h2">
-              Design. Build. Test. <em>Ship.</em>
+              Design. Build. Test. <span className="accent">Ship.</span>
             </h2>
           </div>
           <p className="muted narrow">

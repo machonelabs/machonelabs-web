@@ -1,5 +1,5 @@
 import { Header } from "@/components/Header";
-import { HeroScene } from "@/components/HeroScene";
+import Image from "next/image";
 import { RotatingWord } from "@/components/RotatingWord";
 import { Bento } from "@/components/Bento";
 import { FlightPath } from "@/components/FlightPath";
@@ -43,38 +43,62 @@ export default function Home() {
       <main id="top">
         {/* ---------- Hero ---------- */}
         <section className="hero" aria-labelledby="hero-title">
-          <div className="hero-sky" aria-hidden="true" />
-          <HeroScene />
-          <div className="hero-vignette" aria-hidden="true" />
-          <div className="hero-content wrap">
-            <span className="eyebrow eyebrow-pill">Software studio · Montreal</span>
+          <div className="wrap hero-copy">
+            <span className="eyebrow">Software studio · Montreal</span>
             <h1 id="hero-title" className="hero-title">
               <span className="hero-line">
                 <span>Breaking software</span>
               </span>
               <span className="hero-line">
-                <span>
-                  <em>barriers.</em>
-                </span>
+                <span>barriers.</span>
               </span>
             </h1>
-            <p className="hero-lead">
-              We design, build, test and ship{" "}
-              <RotatingWord words={["websites", "web apps", "mobile apps", "SaaS products", "AI agents", "automations"]} /> for
-              small businesses of every kind.
-            </p>
-            <div className="row-wrap">
-              <a href="#plan" className="btn btn-light btn-lg">
-                Start your project
-                <span aria-hidden="true">→</span>
-              </a>
-              <a href="#services" className="btn btn-ghost btn-lg">
-                See what we build
-              </a>
+            <div className="hero-side">
+              <p className="hero-lead">
+                We design, build, test and ship{" "}
+                <RotatingWord words={["websites", "web apps", "mobile apps", "SaaS products", "AI agents", "automations"]} />{" "}
+                for small businesses of every kind.
+              </p>
+              <div className="row-wrap">
+                <a href="#plan" className="btn btn-dark btn-lg">
+                  Start your project <span aria-hidden="true">→</span>
+                </a>
+                <a href="#services" className="btn btn-line btn-lg">
+                  See what we build
+                </a>
+              </div>
             </div>
           </div>
-          <div className="sonic" aria-hidden="true">
-            Sound barrier: <b>broken</b>
+          <div className="wrap">
+            <div className="hero-photo">
+              <Image
+                src="https://images.unsplash.com/photo-1559070041-bd63cfe57127"
+                alt="A jet flying above the clouds under a clear blue sky"
+                fill
+                priority
+                sizes="(max-width: 1240px) 100vw, 1200px"
+                className="hero-img"
+              />
+              <div className="float float-1" aria-hidden="true">
+                <span className="float-dot green" />
+                <div>
+                  <b>New booking</b>
+                  <small>Website · just now</small>
+                </div>
+              </div>
+              <div className="float float-2" aria-hidden="true">
+                <span className="float-dot orange" />
+                <div>
+                  <b>AI agent finished</b>
+                  <small>Invoices sent · CRM updated</small>
+                </div>
+              </div>
+              <div className="photo-hud" aria-hidden="true">
+                <span>SPD <b>M 1.0</b></span>
+                <span>ALT <b>FL350</b></span>
+                <span>ORIGIN <b>YUL</b></span>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -97,7 +121,7 @@ export default function Home() {
           <Reveal className="wrap section-head">
             <span className="eyebrow">What we build</span>
             <h2 id="services-title" className="h2">
-              Everything tech, <em>under one roof.</em>
+              Everything tech, <span className="accent">under one roof.</span>
             </h2>
             <p className="muted narrow">
               From a fast website for your shop to AI agents that run your back office. Here is what that looks like.
@@ -107,7 +131,7 @@ export default function Home() {
             <Bento />
           </Reveal>
           <div className="wrap center-cta">
-            <a href="#plan" className="btn btn-ghost">
+            <a href="#plan" className="btn btn-line">
               Not sure what you need? Answer 4 quick questions →
             </a>
           </div>
@@ -121,7 +145,7 @@ export default function Home() {
           <Reveal className="wrap section-head">
             <span className="eyebrow">Why work with us</span>
             <h2 id="why-title" className="h2">
-              Built with care. <em>Delivered with confidence.</em>
+              Built with care. <span className="accent">Delivered with confidence.</span>
             </h2>
           </Reveal>
           <ul className="wrap promises">
@@ -143,7 +167,7 @@ export default function Home() {
             <Reveal className="plan-intro">
               <span className="eyebrow">Start a project</span>
               <h2 id="plan-title" className="h2">
-                Tell us what you&apos;re <em>building.</em>
+                Tell us what you&apos;re <span className="accent">building.</span>
               </h2>
               <p className="muted">
                 Four quick questions. You&apos;ll get a suggested starting point right away, and you can book a free
@@ -163,18 +187,24 @@ export default function Home() {
 
         {/* ---------- Final CTA ---------- */}
         <section id="contact" className="cta" aria-labelledby="contact-title">
-          <div className="cta-glow" aria-hidden="true" />
+          <Image
+            src="https://images.unsplash.com/photo-1529947327457-8f5cb53bc1b6"
+            alt=""
+            fill
+            sizes="100vw"
+            className="cta-img"
+          />
           <Reveal className="wrap cta-inner">
-            <span className="eyebrow eyebrow-pill">Ready when you are</span>
+            <span className="eyebrow">Ready when you are</span>
             <h2 id="contact-title" className="cta-title">
-              Cleared for <em>takeoff?</em>
+              Cleared for takeoff?
             </h2>
-            <p className="hero-lead">Book a free 20-minute call, or send us an email. We reply within one business day.</p>
+            <p className="cta-lead">Book a free 20-minute call, or send us an email. We reply within one business day.</p>
             <div className="row-wrap center-row">
-              <a href={site.bookingUrl} className="btn btn-accent btn-lg">
+              <a href={site.bookingUrl} className="btn btn-dark btn-lg">
                 Book a free call
               </a>
-              <a href={`mailto:${site.email}`} className="btn btn-ghost btn-lg">
+              <a href={`mailto:${site.email}`} className="btn btn-line btn-lg">
                 {site.email}
               </a>
             </div>

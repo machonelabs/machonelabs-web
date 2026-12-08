@@ -20,7 +20,7 @@ function Icon({ name }: { name: SocialName }) {
       return (
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
           <rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor" />
-          <path d="M10 9l5 3-5 3z" fill="#1A1D23" />
+          <path d="M10 9l5 3-5 3z" fill="#FFFFFF" />
         </svg>
       );
     case "X":
