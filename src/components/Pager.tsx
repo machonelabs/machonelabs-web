@@ -224,6 +224,14 @@ export function Pager({ children, ui }: { children: ReactNode; ui: UI }) {
       if (pager.scrollTop) pager.scrollTop = 0;
     };
     const onResize = () => place(true);
+    const onHash = () => {
+      const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      if (target) {
+        unlockAt = 0;
+        go(Math.max(0, pageOf(target)));
+      }
+    };
+    window.addEventListener("hashchange", onHash);
 
     window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("keydown", onKey);
@@ -254,6 +262,7 @@ export function Pager({ children, ui }: { children: ReactNode; ui: UI }) {
       pager.removeEventListener("focusin", onFocus);
       pager.removeEventListener("scroll", onPagerScroll);
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("hashchange", onHash);
       setPagedScrub(false);
     };
   }, []);
