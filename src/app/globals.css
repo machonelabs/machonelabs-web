@@ -1417,12 +1417,14 @@ p {
   border-radius: 20px;
   border: 1px solid var(--line);
   background: var(--surface);
-  opacity: 0.45;
+  opacity: 1;
+  filter: grayscale(1);
   transform: translateY(10px);
-  transition: opacity 0.6s ease, transform 0.6s var(--ease), box-shadow 0.6s ease, border-color 0.6s;
+  transition: filter 0.6s ease, transform 0.6s var(--ease), box-shadow 0.6s ease, border-color 0.6s;
 }
 .flight-step.on {
   opacity: 1;
+  filter: none;
   transform: none;
   box-shadow: var(--shadow);
   border-color: var(--line-2);
