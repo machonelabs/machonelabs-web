@@ -7,7 +7,7 @@ const AT = [0.06, 0.36, 0.64, 0.92];
 
 const PATH = "M20 250 C 160 250, 200 110, 330 130 S 520 270, 640 180 S 820 40, 980 50";
 
-export function FlightPath({ t }: { t: Dict["process"] }) {
+export function FlightPath({ t, chapter }: { t: Dict["process"]; chapter?: React.ReactNode }) {
   const STEPS = t.steps.map((s, i) => ({ ...s, at: AT[i] }));
   const sectionRef = useRef<HTMLElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
@@ -61,7 +61,7 @@ export function FlightPath({ t }: { t: Dict["process"] }) {
       <div className="flight-sticky">
         <div className="wrap flight-head">
           <div>
-            <span className="eyebrow">{t.eyebrow}</span>
+            {chapter ?? <span className="eyebrow">{t.eyebrow}</span>}
             <h2 id="process-title" className="h2">
               {t.h} <span className="accent">{t.hAccent}</span>
             </h2>

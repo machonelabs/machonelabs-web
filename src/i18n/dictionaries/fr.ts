@@ -39,6 +39,37 @@ export const fr: Dict = {
     f2: "Agent IA terminé",
     f2s: "Factures envoyées · CRM à jour",
   },
+  story: {
+    rail: "Chapitres de l'histoire",
+    chapters: ["Le mur", "Le coût", "La solution", "Le plan de vol", "Ce qui change", "Pourquoi nous", "Décollage"],
+    wall: {
+      statement: "Toute entreprise en croissance frappe le même mur. Pas parce que vous faites quelque chose de travers, mais parce que le travail *dépasse vos outils.*",
+      beats: [
+        { title: "Des heures perdues en administration", text: "Réservations, factures, rappels et copier-coller grugent le temps que vous devriez passer avec vos clients." },
+        { title: "Un site web qui ne vend pas", text: "Il a l'air correct, mais les visiteurs partent sans réserver, acheter ni appeler." },
+        { title: "Des outils qui ne se parlent pas", text: "Votre calendrier, vos courriels, vos tableurs et vos paiements vivent chacun de leur côté." },
+      ],
+    },
+    bridges: {
+      cost: "Ce mur a un *prix.* Mettons-y un chiffre.",
+      build: "Vous n'avez pas besoin de plus d'outils. Vous avez besoin des *bons outils,* bâtis autour de votre façon de travailler.",
+      flight: "Voici comment on vous y amène. *Pas de jargon, pas de surprises.*",
+      change: "Et voici à quoi ça ressemble *un mardi ordinaire.*",
+      why: "Alors, pourquoi Mach One Labs? Parce que vous méritez une équipe qui *fait les choses comme il faut et qui reste.*",
+    },
+    change: {
+      h: "La même entreprise.",
+      hAccent: "Moins de friction.",
+      before: "Aujourd'hui",
+      after: "Avec Mach One Labs",
+      rows: [
+        { before: "Vos clients appellent ou textent pour réserver, souvent le soir.", after: "Ils réservent et paient en ligne, 24 h sur 24. Vous recevez juste une notification." },
+        { before: "Votre site web est une carte d'affaires numérique.", after: "Votre site web vous amène des clients et des ventes chaque semaine." },
+        { before: "Des heures chaque semaine en factures, rappels et saisie de données.", after: "Des automatisations et des agents IA s'en occupent pendant que vous travaillez." },
+        { before: "De l'information éparpillée entre des applis et des carnets.", after: "Un seul système connecté. Tout au même endroit." },
+      ],
+    },
+  },
   marquee: "Conçu avec les mêmes outils que les meilleures équipes logicielles",
   pain: {
     eyebrow: "Ça vous dit quelque chose?",

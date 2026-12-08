@@ -13,6 +13,12 @@ import { Bento } from "./_components/Bento";
 import { FlightPath } from "./_components/FlightPath";
 import { BusyworkCalculator } from "./_components/BusyworkCalculator";
 import { HeroSky } from "./_components/sky/HeroSky";
+import { WallStory } from "./_components/WallStory";
+import { BeforeAfter } from "./_components/BeforeAfter";
+import { Chapter } from "@/components/Chapter";
+import { ChapterRail } from "@/components/ChapterRail";
+import { ScrollText } from "@/components/ScrollText";
+import { SmoothScroll } from "@/components/SmoothScroll";
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -80,10 +86,17 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </ul>
         </HeroSky>
 
-        {/* 2. The cost of the problem */}
+        {/* Chapter 1. The wall: the problem */}
+        <WallStory t={t.story.wall} label={t.story.chapters[0]} />
+
+        <div className="wrap bridge">
+          <ScrollText text={t.story.bridges.cost} className="statement" />
+        </div>
+
+        {/* Chapter 2. The cost */}
         <section id="calculator" className="section section-calc" aria-labelledby="calc-title">
           <Reveal className="wrap section-head">
-            <span className="eyebrow">{t.calc.eyebrow}</span>
+            <Chapter n={2} label={t.story.chapters[1]} />
             <h2 id="calc-title" className="h2">
               {t.calc.h} <span className="accent">{t.calc.hAccent}</span>
             </h2>
@@ -94,11 +107,15 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </Reveal>
         </section>
 
-        {/* 3. The solution */}
+        <div className="wrap bridge">
+          <ScrollText text={t.story.bridges.build} className="statement" />
+        </div>
+
+        {/* Chapter 3. The way through */}
         <section id="services" className="section" aria-labelledby="services-title">
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(servicesJsonLd) }} />
           <Reveal className="wrap section-head">
-            <span className="eyebrow">{t.services.eyebrow}</span>
+            <Chapter n={3} label={t.story.chapters[2]} />
             <h2 id="services-title" className="h2">
               {t.services.h} <span className="accent">{t.services.hAccent}</span>
             </h2>
@@ -114,13 +131,28 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </div>
         </section>
 
-        {/* 6. Process */}
-        <FlightPath t={t.process} />
+        <div className="wrap bridge">
+          <ScrollText text={t.story.bridges.flight} className="statement" />
+        </div>
+
+        {/* Chapter 4. The flight plan */}
+        <FlightPath t={t.process} chapter={<Chapter n={4} label={t.story.chapters[3]} />} />
+
+        <div className="wrap bridge">
+          <ScrollText text={t.story.bridges.change} className="statement" />
+        </div>
+
+        {/* Chapter 5. What changes */}
+        <BeforeAfter t={t.story.change} label={t.story.chapters[4]} />
+
+        <div className="wrap bridge">
+          <ScrollText text={t.story.bridges.why} className="statement" />
+        </div>
 
         {/* 7. Why us */}
         <section id="why" className="section" aria-labelledby="why-title">
           <Reveal className="wrap section-head">
-            <span className="eyebrow">{t.why.eyebrow}</span>
+            <Chapter n={6} label={t.story.chapters[5]} />
             <h2 id="why-title" className="h2">
               {t.why.h} <span className="accent">{t.why.hAccent}</span>
             </h2>
@@ -143,7 +175,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
           <div className="wrap faq-grid">
             <Reveal className="section-head faq-head">
-              <span className="eyebrow">{t.faq.eyebrow}</span>
+              <Chapter n={7} label={t.story.chapters[6]} />
               <h2 id="faq-title" className="h2">
                 {t.faq.h} <span className="accent">{t.faq.hAccent}</span>
               </h2>
@@ -195,6 +227,14 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </Reveal>
         </section>
       </main>
+      <ChapterRail
+        label={t.story.rail}
+        chapters={["wall", "calculator", "services", "process", "change", "why", "faq"].map((id, i) => ({
+          id,
+          label: t.story.chapters[i],
+        }))}
+      />
+      <SmoothScroll />
 
       <footer className="footer">
         <div className="wrap footer-grid">

@@ -37,6 +37,37 @@ export const en = {
     f2: "AI agent done",
     f2s: "Invoices sent · CRM updated",
   },
+  story: {
+    rail: "Story chapters",
+    chapters: ["The wall", "The cost", "The way through", "The flight plan", "What changes", "Why us", "Takeoff"],
+    wall: {
+      statement: "Every growing business hits the same wall. Not because you're doing anything wrong, but because the work *outgrows the tools.*",
+      beats: [
+        { title: "Hours lost to admin", text: "Bookings, invoices, reminders and copy-paste eat the time you should spend with customers." },
+        { title: "A website that doesn't sell", text: "It looks fine, but visitors leave without booking, buying or calling." },
+        { title: "Tools that don't talk", text: "Your calendar, inbox, spreadsheets and payments all live in different places." },
+      ],
+    },
+    bridges: {
+      cost: "That wall has a *price.* Let's put a number on it.",
+      build: "You don't need more tools. You need *the right ones,* built around how you already work.",
+      flight: "Here's how we get you there. *No jargon, no surprises.*",
+      change: "And here's what it looks like *on a normal Tuesday.*",
+      why: "So why Mach One Labs? Because you deserve a team that *builds it right and stays.*",
+    },
+    change: {
+      h: "Same business.",
+      hAccent: "Less friction.",
+      before: "Today",
+      after: "With Mach One Labs",
+      rows: [
+        { before: "Clients call or text to book, often after hours.", after: "They book and pay online, 24/7. You just get a notification." },
+        { before: "Your website is a digital business card.", after: "Your website brings in leads and sales every week." },
+        { before: "Hours every week on invoices, reminders and data entry.", after: "Automations and AI agents handle it while you work." },
+        { before: "Information spread across apps and notebooks.", after: "One connected system. Everything in one place." },
+      ],
+    },
+  },
   marquee: "Built with the same tools as leading software teams",
   pain: {
     eyebrow: "Sound familiar?",

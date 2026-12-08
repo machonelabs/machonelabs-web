@@ -538,7 +538,7 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
 
   function draw(time: number, dt: number) {
     const raw = still ? 0 : opts.getProgress();
-    pS += (raw - pS) * Math.min(1, dt * 7 || 1);
+    pS += (raw - pS) * Math.min(1, dt * 5 || 1);
     const p = pS;
 
     if (lastP < 0.5 && p >= 0.5 && !still) {

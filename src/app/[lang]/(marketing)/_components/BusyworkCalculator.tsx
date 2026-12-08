@@ -166,7 +166,7 @@ export function BusyworkCalculator({ t, lang }: { t: Dict["calc"]; lang: Locale 
             const auto = now / 2;
             const x = padL + i * slot + slot / 2;
             return (
-              <g key={m}>
+              <g key={m} style={{ "--m": m } as React.CSSProperties}>
                 <rect className="bar bar-now" x={x - barW - 1} y={y(now)} width={barW} height={H - padB - y(now)} rx="3" />
                 <rect className="bar bar-auto" x={x + 1} y={y(auto)} width={barW} height={H - padB - y(auto)} rx="3" />
                 {(m === 1 || m % 3 === 0) && (
