@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Geist, Geist_Mono } from "next/font/google";
 import { site } from "@/lib/site";
 import { getDict, isLang, locales } from "@/lib/i18n";
+import { ThemeSync } from "@/components/ThemeSync";
 import "../globals.css";
 
 const sans = Geist({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
@@ -103,6 +104,7 @@ export default async function RootLayout({ children, params }: Readonly<{ childr
       </head>
       <body>
         <div className="glass-bg" aria-hidden="true" />
+        <ThemeSync />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         {children}
       </body>

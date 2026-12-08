@@ -249,9 +249,9 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             <h2>{t.footer.contact}</h2>
             <a href={`mailto:${site.email}`}>{site.email}</a>
             <span className="muted">{t.footer.location}</span>
-            <Link href={lang === "en" ? "/fr" : "/en"} hrefLang={lang === "en" ? "fr" : "en"}>
+            <a href={lang === "en" ? "/fr" : "/en"} hrefLang={lang === "en" ? "fr" : "en"}>
               {t.nav.lang}
-            </Link>
+            </a>
           </div>
         </div>
         <div className="wrap footer-bottom">

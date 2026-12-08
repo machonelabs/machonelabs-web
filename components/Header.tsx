@@ -30,10 +30,10 @@ export function Header({ t, lang }: { t: Dict; lang: Lang }) {
             <i aria-hidden="true" />
             {t.nav.status}
           </span>
-          <Link href={`/${other}`} className="lang-switch" hrefLang={other} aria-label={t.nav.lang}>
+          <a href={`/${other}`} className="lang-switch" hrefLang={other} aria-label={t.nav.lang}>
             <span className={lang === "en" ? "on" : ""}>EN</span>
             <span className={lang === "fr" ? "on" : ""}>FR</span>
-          </Link>
+          </a>
           <ThemeToggle label={t.nav.theme} />
           <Link href={`/${lang}/start`} className="btn btn-dark btn-sm header-cta">
             {t.nav.cta}
@@ -50,9 +50,9 @@ export function Header({ t, lang }: { t: Dict; lang: Lang }) {
                   {l.label}
                 </a>
               ))}
-              <Link href={`/${other}`} hrefLang={other}>
+              <a href={`/${other}`} hrefLang={other}>
                 {t.nav.lang}
-              </Link>
+              </a>
               <Link href={`/${lang}/start`} className="btn btn-dark">
                 {t.nav.cta}
               </Link>

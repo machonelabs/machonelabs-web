@@ -35,10 +35,10 @@ export default async function StartPage({ params }: Props) {
           <span>Mach One Labs</span>
         </Link>
         <div className="header-right">
-          <Link href={`/${other}/start`} className="lang-switch" hrefLang={other} aria-label={t.nav.lang}>
+          <a href={`/${other}/start`} className="lang-switch" hrefLang={other} aria-label={t.nav.lang}>
             <span className={lang === "en" ? "on" : ""}>EN</span>
             <span className={lang === "fr" ? "on" : ""}>FR</span>
-          </Link>
+          </a>
           <ThemeToggle label={t.nav.theme} />
           <Link href={`/${lang}`} className="start-close" aria-label={t.start.close}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
