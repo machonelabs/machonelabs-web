@@ -1,4 +1,4 @@
-/** Animated misty-mountain scene that sits behind the whole page. Pure CSS/SVG, no JS. */
+/** Animated misty-mountain scene that sits behind the whole page. CSS/SVG only; Motion.tsx feeds parallax variables. */
 const far =
   "M0 170 L140 110 L300 150 L470 70 L640 140 L800 95 L980 160 L1150 80 L1300 135 L1440 170 L1580 110 L1740 150 L1910 70 L2080 140 L2240 95 L2420 160 L2590 80 L2740 135 L2880 170 V300 H0Z";
 const mid =
@@ -10,23 +10,31 @@ export function Scene() {
   return (
     <div className="scene" aria-hidden="true">
       <div className="scene-sun" />
-      <div className="ridge ridge-far">
-        <svg viewBox="0 0 2880 300" preserveAspectRatio="none">
-          <path d={far} fill="#8B95A2" opacity="0.6" />
-        </svg>
+      <div className="stars" />
+      <div className="layer layer-far">
+        <div className="ridge ridge-far">
+          <svg viewBox="0 0 2880 300" preserveAspectRatio="none">
+            <path d={far} fill="#8B95A2" opacity="0.6" />
+          </svg>
+        </div>
       </div>
-      <div className="ridge ridge-mid">
-        <svg viewBox="0 0 2880 300" preserveAspectRatio="none">
-          <path d={mid} fill="#5A626E" opacity="0.85" />
-        </svg>
+      <div className="layer layer-mid">
+        <div className="ridge ridge-mid">
+          <svg viewBox="0 0 2880 300" preserveAspectRatio="none">
+            <path d={mid} fill="#5A626E" opacity="0.85" />
+          </svg>
+        </div>
+        <div className="fog fog-1" />
       </div>
-      <div className="fog fog-1" />
-      <div className="ridge ridge-near">
-        <svg viewBox="0 0 2880 260" preserveAspectRatio="none">
-          <path d={near} fill="#2A2F37" />
-        </svg>
+      <div className="contrail" />
+      <div className="layer layer-near">
+        <div className="ridge ridge-near">
+          <svg viewBox="0 0 2880 260" preserveAspectRatio="none">
+            <path d={near} fill="#2A2F37" />
+          </svg>
+        </div>
+        <div className="fog fog-2" />
       </div>
-      <div className="fog fog-2" />
     </div>
   );
 }

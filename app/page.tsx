@@ -3,6 +3,7 @@ import { Scene } from "@/components/Scene";
 import { Planner } from "@/components/Planner";
 import { Reveal } from "@/components/Reveal";
 import { Socials } from "@/components/Socials";
+import { Motion } from "@/components/Motion";
 import { site } from "@/lib/site";
 
 const services = [
@@ -32,6 +33,7 @@ export default function Home() {
   return (
     <>
       <Scene />
+      <Motion />
       <Header />
       <main>
         <section id="home" className="panel panel-hero" aria-labelledby="hero-title">
@@ -39,13 +41,14 @@ export default function Home() {
             <Reveal>
               <span className="pill">● Software studio · Montreal</span>
             </Reveal>
-            <Reveal delay={80}>
-              <h1 id="hero-title" className="serif hero-title">
-                Breaking software
-                <br />
-                barriers.
-              </h1>
-            </Reveal>
+            <h1 id="hero-title" className="serif hero-title">
+              <span className="hero-line">
+                <span>Breaking software</span>
+              </span>
+              <span className="hero-line">
+                <span>barriers.</span>
+              </span>
+            </h1>
             <Reveal delay={160}>
               <p className="lead">
                 We design, build, test and ship SaaS products, websites, apps and AI agent workflows for small
@@ -113,7 +116,9 @@ export default function Home() {
             </div>
             <p className="muted narrow">One small team does it all. You always talk to the people building your project.</p>
           </Reveal>
-          <div className="wrap process-line" aria-hidden="true" />
+          <Reveal className="wrap">
+            <div className="process-line" aria-hidden="true" />
+          </Reveal>
           <ol className="wrap steps">
             {steps.map((s, i) => (
               <li key={s.title}>
