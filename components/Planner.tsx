@@ -208,7 +208,7 @@ export function Planner() {
             <a className="btn btn-light" href={site.bookingUrl}>
               Book a free 20-min call
             </a>
-            <a className="btn btn-glass" href={`mailto:${site.email}?subject=${encodeURIComponent("Project idea")}`}>
+            <a className="btn btn-ghost" href={`mailto:${site.email}?subject=${encodeURIComponent("Project idea")}`}>
               Email us instead
             </a>
           </div>

@@ -1,185 +1,225 @@
 import { Header } from "@/components/Header";
-import { Scene } from "@/components/Scene";
+import { HeroScene } from "@/components/HeroScene";
+import { RotatingWord } from "@/components/RotatingWord";
+import { Bento } from "@/components/Bento";
+import { FlightPath } from "@/components/FlightPath";
 import { Planner } from "@/components/Planner";
 import { Reveal } from "@/components/Reveal";
 import { Socials } from "@/components/Socials";
-import { Motion } from "@/components/Motion";
+import { LogoMark } from "@/components/Logo";
 import { site } from "@/lib/site";
 
-const services = [
-  { title: "Websites", text: "Fast, good-looking sites for any kind of small business." },
-  { title: "Web and mobile apps", text: "Booking, ordering, portals and custom tools." },
-  { title: "SaaS products", text: "Focused software with simple monthly pricing." },
-  { title: "Agentic workflows", text: "AI agents that handle multi-step tasks, with you in control." },
-  { title: "Automation", text: "Connect your apps and stop doing tasks by hand." },
-  { title: "And more", text: "Cloud, integrations, dashboards. If it's tech, ask us." },
+const stack = [
+  "Next.js",
+  "React",
+  "TypeScript",
+  ".NET",
+  "Azure",
+  "Vercel",
+  "Node.js",
+  "Postgres",
+  "Stripe",
+  "Shopify",
+  "React Native",
+  "OpenAI",
+  "Claude",
+  "Dynamics 365",
+  "Figma",
 ];
 
-const steps = [
-  { n: "Step 1", title: "Design", text: "A free call, then a clear plan and designs you can see before we write code." },
-  { n: "Step 2", title: "Build", text: "Front end, back end, cloud and AI, all in-house. You see progress every week." },
-  { n: "Step 3", title: "Test", text: "We test on real devices and real use cases, so launch day is calm." },
-  { n: "Step 4", title: "Ship", text: "We launch it, show you how it works and keep improving it." },
-];
-
-const flow = [
-  { tag: "When", text: "A customer books on your website" },
-  { tag: "Then", text: "Add them to your calendar and CRM" },
-  { tag: "Then", text: "Send a friendly confirmation and reminder" },
-  { tag: "Then", text: "Ask for a review after the visit" },
+const promises = [
+  { k: "01", title: "A clear quote first", text: "You get a written plan, timeline and fixed price before any work starts. No surprises." },
+  { k: "02", title: "A demo every week", text: "A live preview link from week one, so you see real progress, not status reports." },
+  { k: "03", title: "You own everything", text: "Code, design files, accounts and domains are yours. No lock-in, ever." },
+  { k: "04", title: "Talk to the builder", text: "No account managers in between. You speak directly with the developer." },
+  { k: "05", title: "Fast by default", text: "Modern stack, tuned for speed and search, and great on every phone." },
+  { k: "06", title: "Here after launch", text: "Fixes, updates and new features when you need them. Reply within one business day." },
 ];
 
 export default function Home() {
   return (
     <>
-      <Scene />
-      <Motion />
       <Header />
-      <main>
-        <section id="home" className="panel panel-hero" aria-labelledby="hero-title">
-          <div className="wrap center stack-lg">
-            <Reveal>
-              <span className="pill">● Software studio · Montreal</span>
-            </Reveal>
-            <h1 id="hero-title" className="serif hero-title">
+      <main id="top">
+        {/* ---------- Hero ---------- */}
+        <section className="hero" aria-labelledby="hero-title">
+          <div className="hero-sky" aria-hidden="true" />
+          <HeroScene />
+          <div className="hero-vignette" aria-hidden="true" />
+          <div className="hero-content wrap">
+            <span className="eyebrow eyebrow-pill">Software studio · Montreal</span>
+            <h1 id="hero-title" className="hero-title">
               <span className="hero-line">
                 <span>Breaking software</span>
               </span>
               <span className="hero-line">
-                <span>barriers.</span>
+                <span>
+                  <em>barriers.</em>
+                </span>
               </span>
             </h1>
-            <Reveal delay={160}>
-              <p className="lead">
-                We design, build, test and ship SaaS products, websites, apps and AI agent workflows for small
-                businesses of every kind.
-              </p>
-            </Reveal>
-            <Reveal delay={240}>
-              <div className="row-wrap center-row">
-                <a href="#plan" className="btn btn-light btn-lg">
-                  Plan your project
-                </a>
-                <a href="#services" className="btn btn-glass btn-lg">
-                  See what we build
-                </a>
-              </div>
-            </Reveal>
-          </div>
-          <a href="#services" className="scroll-cue" aria-label="Scroll to services">
-            <span />
-          </a>
-        </section>
-
-        <section id="services" className="panel panel-glass" aria-labelledby="services-title">
-          <Reveal className="wrap center stack-sm">
-            <span className="pill">● What we build</span>
-            <h2 id="services-title" className="serif h2">
-              Everything tech, under one roof.
-            </h2>
-          </Reveal>
-          <div className="wrap split">
-            <Reveal className="flow-card glass-warm">
-              <span className="mono-label">● Example workflow</span>
-              {flow.map((f, i) => (
-                <div className="flow-row" key={i}>
-                  <span className="flow-tag">{f.tag}</span>
-                  {f.text}
-                </div>
-              ))}
-            </Reveal>
-            <ul className="services">
-              {services.map((s, i) => (
-                <li key={s.title}>
-                  <Reveal delay={i * 60}>
-                    <div className="service">
-                      <span aria-hidden="true" className="star">✳</span>
-                      <div>
-                        <h3 className="serif h3">{s.title}</h3>
-                        <p>{s.text}</p>
-                      </div>
-                    </div>
-                  </Reveal>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section id="process" className="panel panel-glass panel-sunset" aria-labelledby="process-title">
-          <Reveal className="wrap process-head">
-            <div className="stack-sm">
-              <span className="pill pill-left">● How we work</span>
-              <h2 id="process-title" className="serif h2">
-                Design. Build. Test. Ship.
-              </h2>
+            <p className="hero-lead">
+              We design, build, test and ship{" "}
+              <RotatingWord words={["websites", "web apps", "mobile apps", "SaaS products", "AI agents", "automations"]} /> for
+              small businesses of every kind.
+            </p>
+            <div className="row-wrap">
+              <a href="#plan" className="btn btn-light btn-lg">
+                Start your project
+                <span aria-hidden="true">→</span>
+              </a>
+              <a href="#services" className="btn btn-ghost btn-lg">
+                See what we build
+              </a>
             </div>
-            <p className="muted narrow">One small team does it all. You always talk to the people building your project.</p>
+          </div>
+          <div className="sonic" aria-hidden="true">
+            Sound barrier: <b>broken</b>
+          </div>
+        </section>
+
+        {/* ---------- Stack marquee ---------- */}
+        <section className="marquee" aria-label="Tools we build with">
+          <p className="marquee-label">Built with the tools the best teams use</p>
+          <div className="marquee-track">
+            {[0, 1].map((n) => (
+              <ul key={n} aria-hidden={n === 1}>
+                {stack.map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </section>
+
+        {/* ---------- What we build ---------- */}
+        <section id="services" className="section" aria-labelledby="services-title">
+          <Reveal className="wrap section-head">
+            <span className="eyebrow">What we build</span>
+            <h2 id="services-title" className="h2">
+              Everything tech, <em>under one roof.</em>
+            </h2>
+            <p className="muted narrow">
+              From a fast website for your shop to AI agents that run your back office. Here is what that looks like.
+            </p>
           </Reveal>
           <Reveal className="wrap">
-            <div className="process-line" aria-hidden="true" />
+            <Bento />
           </Reveal>
-          <ol className="wrap steps">
-            {steps.map((s, i) => (
-              <li key={s.title}>
-                <Reveal delay={i * 90}>
-                  <span className="step-tag">{s.n}</span>
-                  <h3 className="h3-sans">{s.title}</h3>
-                  <p className="muted">{s.text}</p>
+          <div className="wrap center-cta">
+            <a href="#plan" className="btn btn-ghost">
+              Not sure what you need? Answer 4 quick questions →
+            </a>
+          </div>
+        </section>
+
+        {/* ---------- Process ---------- */}
+        <FlightPath />
+
+        {/* ---------- Why us ---------- */}
+        <section id="why" className="section" aria-labelledby="why-title">
+          <Reveal className="wrap section-head">
+            <span className="eyebrow">Why work with us</span>
+            <h2 id="why-title" className="h2">
+              Built with care. <em>Delivered with confidence.</em>
+            </h2>
+          </Reveal>
+          <ul className="wrap promises">
+            {promises.map((p, i) => (
+              <li key={p.k}>
+                <Reveal delay={i * 70} className="promise">
+                  <span className="promise-k">{p.k}</span>
+                  <h3>{p.title}</h3>
+                  <p>{p.text}</p>
                 </Reveal>
               </li>
             ))}
-          </ol>
+          </ul>
         </section>
 
-        <section id="plan" className="panel panel-glass panel-forest" aria-labelledby="plan-title">
+        {/* ---------- Planner ---------- */}
+        <section id="plan" className="section section-plan" aria-labelledby="plan-title">
           <div className="wrap plan-grid">
-            <Reveal className="stack-sm plan-intro">
-              <span className="pill pill-left">● Plan your project</span>
-              <h2 id="plan-title" className="serif h2">
-                Tell us what you&apos;re building.
+            <Reveal className="plan-intro">
+              <span className="eyebrow">Start a project</span>
+              <h2 id="plan-title" className="h2">
+                Tell us what you&apos;re <em>building.</em>
               </h2>
               <p className="muted">
-                Four quick questions. We&apos;ll suggest where to start, and you can book a free call if it sounds
-                right.
+                Four quick questions. You&apos;ll get a suggested starting point right away, and you can book a free
+                20-minute call if it sounds right.
               </p>
+              <ul className="plan-points">
+                <li>Takes about a minute</li>
+                <li>No sign-up, no spam</li>
+                <li>Reply within one business day</li>
+              </ul>
             </Reveal>
-            <Reveal delay={120}>
+            <Reveal delay={120} className="plan-box">
               <Planner />
             </Reveal>
           </div>
         </section>
 
-        <section id="contact" className="panel panel-glass panel-contact" aria-labelledby="contact-title">
-          <Reveal className="wrap center stack-md">
-            <span className="pill">● Ready when you are</span>
-            <h2 id="contact-title" className="serif h2 h2-xl">
-              Cleared for takeoff?
+        {/* ---------- Final CTA ---------- */}
+        <section id="contact" className="cta" aria-labelledby="contact-title">
+          <div className="cta-glow" aria-hidden="true" />
+          <Reveal className="wrap cta-inner">
+            <span className="eyebrow eyebrow-pill">Ready when you are</span>
+            <h2 id="contact-title" className="cta-title">
+              Cleared for <em>takeoff?</em>
             </h2>
-            <p className="lead small-lead">
-              Book a free 20-minute call, or send us an email. We reply within one business day.
-            </p>
+            <p className="hero-lead">Book a free 20-minute call, or send us an email. We reply within one business day.</p>
             <div className="row-wrap center-row">
-              <a href={site.bookingUrl} className="btn btn-light btn-lg">
+              <a href={site.bookingUrl} className="btn btn-accent btn-lg">
                 Book a free call
               </a>
-              <a href={`mailto:${site.email}`} className="btn btn-glass btn-lg">
+              <a href={`mailto:${site.email}`} className="btn btn-ghost btn-lg">
                 {site.email}
               </a>
             </div>
           </Reveal>
-          <footer className="wrap glass site-footer">
-            <div className="footer-brand">
-              <strong>Mach 1 Labs</strong>
-              <span>© {new Date().getFullYear()} · Montreal, QC</span>
-            </div>
-            <Socials />
-            <a href={`mailto:${site.email}`} className="footer-mail">
-              {site.email}
-            </a>
-          </footer>
         </section>
       </main>
+
+      <footer className="footer">
+        <div className="wrap footer-grid">
+          <div className="footer-brand">
+            <a href="#top" className="brand" aria-label="Mach 1 Labs home">
+              <LogoMark size={30} />
+              <span>Mach 1 Labs</span>
+            </a>
+            <p className="muted">Breaking software barriers with AI-powered SaaS, websites, apps and automation.</p>
+            <Socials />
+          </div>
+          <nav aria-label="Services" className="footer-col">
+            <h3>Services</h3>
+            <a href="#services">Websites</a>
+            <a href="#services">Web and mobile apps</a>
+            <a href="#services">SaaS products</a>
+            <a href="#services">AI agents</a>
+            <a href="#services">Automation</a>
+          </nav>
+          <nav aria-label="Company" className="footer-col">
+            <h3>Company</h3>
+            <a href="#process">How we work</a>
+            <a href="#why">Why us</a>
+            <a href="#plan">Start a project</a>
+          </nav>
+          <div className="footer-col">
+            <h3>Contact</h3>
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+            <span className="muted">Montreal, Quebec, Canada</span>
+          </div>
+        </div>
+        <div className="wrap footer-bottom">
+          <span>© {new Date().getFullYear()} Mach 1 Labs. All rights reserved.</span>
+          <span className="mono">YUL · 45.47°N 73.74°W</span>
+        </div>
+        <div className="footer-word" aria-hidden="true">
+          MACH 1 LABS
+        </div>
+      </footer>
     </>
   );
 }

@@ -3,15 +3,15 @@ import { LogoMark } from "@/components/Logo";
 const links = [
   { href: "#services", label: "Services" },
   { href: "#process", label: "Process" },
-  { href: "#plan", label: "Plan" },
-  { href: "#contact", label: "Contact" },
+  { href: "#why", label: "Why us" },
+  { href: "#plan", label: "Start a project" },
 ];
 
 export function Header() {
   return (
     <header className="site-header">
-      <div className="glass header-bar">
-        <a href="#home" className="brand" aria-label="Mach 1 Labs home">
+      <div className="header-bar">
+        <a href="#top" className="brand" aria-label="Mach 1 Labs home">
           <LogoMark />
           <span>Mach 1 Labs</span>
         </a>
@@ -22,26 +22,32 @@ export function Header() {
             </a>
           ))}
         </nav>
-        <a href="#plan" className="btn btn-light btn-sm header-cta">
-          Talk to us
-        </a>
-        <details className="nav-mobile">
-          <summary aria-label="Open menu">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <path d="M4 7h16M4 12h16M4 17h16" />
-            </svg>
-          </summary>
-          <nav aria-label="Mobile" className="glass nav-mobile-panel">
-            {links.map((l) => (
-              <a key={l.href} href={l.href}>
-                {l.label}
+        <div className="header-right">
+          <span className="status">
+            <i aria-hidden="true" />
+            Taking new projects
+          </span>
+          <a href="#plan" className="btn btn-light btn-sm header-cta">
+            Talk to us
+          </a>
+          <details className="nav-mobile">
+            <summary aria-label="Open menu">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            </summary>
+            <nav aria-label="Mobile" className="nav-mobile-panel">
+              {links.map((l) => (
+                <a key={l.href} href={l.href}>
+                  {l.label}
+                </a>
+              ))}
+              <a href="#plan" className="btn btn-light">
+                Talk to us
               </a>
-            ))}
-            <a href="#plan" className="btn btn-light">
-              Talk to us
-            </a>
-          </nav>
-        </details>
+            </nav>
+          </details>
+        </div>
       </div>
     </header>
   );
