@@ -4367,3 +4367,11 @@ html:not(.paged) .page-index .pi-num {
     gap: 32px;
   }
 }
+
+/* Keep page content clear of the side rails and the big page number */
+.paged .page .wrap {
+  max-width: min(1240px, calc(100vw - 400px));
+}
+.page-index .pi-num {
+  font-size: clamp(64px, 6.4vw, 108px);
+}
