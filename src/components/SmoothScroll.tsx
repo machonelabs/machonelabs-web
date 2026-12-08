@@ -10,6 +10,7 @@ import { useEffect } from "react";
 export function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (document.documentElement.classList.contains("paged")) return; // the pager handles scrolling
     let destroy: (() => void) | undefined;
     let cancelled = false;
     import("lenis").then(({ default: Lenis }) => {

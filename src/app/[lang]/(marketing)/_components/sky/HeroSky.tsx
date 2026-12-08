@@ -39,11 +39,7 @@ export function HeroSky({ children, after, label, hint }: { children: ReactNode;
     if (!sec || !st) return;
     let frame = 0;
     let phase = "";
-    const update = () => {
-      frame = 0;
-      const r = sec.getBoundingClientRect();
-      const total = Math.max(1, r.height - window.innerHeight);
-      const p = Math.min(1, Math.max(0, -r.top / total));
+    const apply = (p: number) => {
       progress.current = p;
       st.style.setProperty("--p", p.toFixed(4));
       const next = p < 0.22 ? "cruise" : p < 0.55 ? "boost" : "after";
@@ -51,6 +47,42 @@ export function HeroSky({ children, after, label, hint }: { children: ReactNode;
         phase = next;
         st.dataset.phase = next;
       }
+    };
+
+    // Paged mode: the first scroll plays the sound-barrier moment as one step.
+    if (document.documentElement.classList.contains("paged")) {
+      let tween = 0;
+      const AFTER = 0.8;
+      const onStep = (e: Event) => {
+        const d = (e as CustomEvent<{ index: number; step: number; instant?: boolean }>).detail;
+        if (d.index !== 0) return;
+        const from = progress.current;
+        const to = d.step > 0 ? AFTER : 0;
+        cancelAnimationFrame(tween);
+        if (d.instant) return apply(to);
+        const dur = to > from ? 2000 : 1100;
+        const t0 = performance.now();
+        const tick = (now: number) => {
+          const k = Math.min(1, (now - t0) / dur);
+          const e2 = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+          apply(from + (to - from) * e2);
+          if (k < 1) tween = requestAnimationFrame(tick);
+        };
+        tween = requestAnimationFrame(tick);
+      };
+      apply(0);
+      window.addEventListener("pager:step", onStep);
+      return () => {
+        cancelAnimationFrame(tween);
+        window.removeEventListener("pager:step", onStep);
+      };
+    }
+
+    const update = () => {
+      frame = 0;
+      const r = sec.getBoundingClientRect();
+      const total = Math.max(1, r.height - window.innerHeight);
+      apply(Math.min(1, Math.max(0, -r.top / total)));
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);

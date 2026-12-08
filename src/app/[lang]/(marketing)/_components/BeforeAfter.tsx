@@ -5,17 +5,16 @@ import type { Dict } from "@/i18n/types";
 import { Chapter } from "@/components/Chapter";
 import { Reveal } from "@/components/Reveal";
 import { useScrub } from "@/components/scrub";
+import { ScrollText } from "@/components/ScrollText";
 
 /** Chapter 5: each "today" row turns into its "with us" version as you scroll. */
-export function BeforeAfter({ t, label }: { t: Dict["story"]["change"]; label: string }) {
+export function BeforeAfter({ t, label, statement }: { t: Dict["story"]["change"]; label: string; statement: string }) {
   return (
     <section id="change" className="section story-change" aria-labelledby="change-title">
       <div className="wrap">
         <Reveal className="section-head">
           <Chapter n={5} label={label} />
-          <h2 id="change-title" className="h2">
-            {t.h} <span className="accent">{t.hAccent}</span>
-          </h2>
+          <ScrollText as="h2" id="change-title" text={statement} className="statement" />
         </Reveal>
         <div className="ba-head" aria-hidden="true">
           <span>{t.before}</span>

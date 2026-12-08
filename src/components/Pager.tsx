@@ -1,0 +1,339 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { PAGED_QUERY } from "@/lib/paged";
+import { playScrub, resetScrub, setPagedScrub } from "./scrub";
+
+type UI = { scroll: string; next: string; top: string; page: string; nav: string };
+
+const PAGE_MS = 1100; // page slide
+const STEP_MS = 1700; // in-page step (the hero's sound-barrier moment)
+
+/**
+ * Full-screen pager: one scroll, swipe or key press moves exactly one page.
+ * Pages can hold several "steps" (data-steps) that play before moving on.
+ * On phones and with reduced motion it falls back to normal scrolling, and the
+ * page counter and scroll cue simply follow along.
+ */
+export function Pager({ children, ui }: { children: ReactNode; ui: UI }) {
+  const pagerRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+  const [labels, setLabels] = useState<string[]>([]);
+  const [paged, setPaged] = useState(false);
+  const api = useRef<{ go: (i: number) => void }>({ go: () => {} });
+
+  useEffect(() => {
+    const pager = pagerRef.current;
+    const track = trackRef.current;
+    if (!pager || !track) return;
+    const pages = [...track.querySelectorAll<HTMLElement>(".pages > .page")];
+    setLabels(pages.map((p) => p.dataset.label ?? ""));
+
+    const mq = window.matchMedia(PAGED_QUERY);
+    const isPaged = document.documentElement.classList.contains("paged");
+    // Crossing the breakpoint (e.g. rotating a tablet) swaps layouts cleanly.
+    const onMq = () => {
+      if (mq.matches !== isPaged) window.location.reload();
+    };
+    mq.addEventListener("change", onMq);
+    setPaged(isPaged);
+
+    // ---------- Normal scrolling (phones, reduced motion) ----------
+    if (!isPaged) {
+      let frame = 0;
+      const update = () => {
+        frame = 0;
+        const mid = window.innerHeight * 0.5;
+        let idx = 0;
+        pages.forEach((p, i) => {
+          if (p.getBoundingClientRect().top <= mid) idx = i;
+        });
+        setIndex(idx);
+      };
+      const onScroll = () => {
+        if (!frame) frame = requestAnimationFrame(update);
+      };
+      api.current.go = (i) => pages[i]?.scrollIntoView({ behavior: "smooth" });
+      update();
+      window.addEventListener("scroll", onScroll, { passive: true });
+      return () => {
+        mq.removeEventListener("change", onMq);
+        window.removeEventListener("scroll", onScroll);
+        cancelAnimationFrame(frame);
+      };
+    }
+
+    // ---------- Paged mode ----------
+    setPagedScrub(true);
+    let current = 0;
+    const steps = pages.map((p) => Math.max(1, Number(p.dataset.steps) || 1));
+    const step = pages.map(() => 0);
+    let unlockAt = 0;
+
+    const emit = (name: string, detail: object) => window.dispatchEvent(new CustomEvent(name, { detail }));
+
+    const place = (instant = false) => {
+      track.style.transition = instant ? "none" : "";
+      track.style.transform = `translate3d(0, ${-pages[current].offsetTop}px, 0)`;
+      pages.forEach((p, i) => {
+        p.classList.toggle("is-active", i === current);
+        p.classList.toggle("is-above", i < current);
+        p.classList.toggle("is-below", i > current);
+      });
+      if (instant) void track.offsetHeight;
+    };
+
+    const go = (target: number, opts: { instant?: boolean; fromBelow?: boolean } = {}) => {
+      const next = Math.max(0, Math.min(pages.length - 1, target));
+      if (next === current && !opts.instant) return;
+      const prev = current;
+      const prevEl = pages[prev];
+      current = next;
+      const el = pages[next];
+      // Arriving from below shows the end of the page (and the last step).
+      const fromBelow = opts.fromBelow ?? next < prev;
+      const scroller = el.querySelector<HTMLElement>(".page-scroll");
+      if (scroller) scroller.scrollTop = fromBelow ? scroller.scrollHeight : 0;
+      if (fromBelow && steps[next] > 1 && step[next] !== steps[next] - 1) {
+        step[next] = steps[next] - 1;
+        emit("pager:step", { index: next, step: step[next], instant: true });
+      }
+      place(opts.instant);
+      setIndex(next);
+      emit("pager:change", { index: next, prev, el });
+      window.setTimeout(() => playScrub(el), opts.instant ? 0 : 380);
+      if (prev !== next) window.setTimeout(() => current !== prev && resetScrub(prevEl), PAGE_MS);
+      unlockAt = performance.now() + (opts.instant ? 0 : PAGE_MS + 80);
+    };
+    api.current.go = (i) => go(i);
+
+    const move = (dir: 1 | -1) => {
+      if (performance.now() < unlockAt) return;
+      const s = step[current];
+      if (dir > 0 && s < steps[current] - 1) {
+        step[current] = s + 1;
+        emit("pager:step", { index: current, step: s + 1 });
+        unlockAt = performance.now() + STEP_MS;
+        return;
+      }
+      if (dir < 0 && s > 0) {
+        step[current] = s - 1;
+        emit("pager:step", { index: current, step: s - 1 });
+        unlockAt = performance.now() + STEP_MS * 0.7;
+        return;
+      }
+      go(current + dir);
+    };
+
+    /** Can the page's own content still scroll in this direction? */
+    const innerCanScroll = (dir: number) => {
+      const sc = pages[current].querySelector<HTMLElement>(".page-scroll");
+      if (!sc || sc.scrollHeight <= sc.clientHeight + 2) return null;
+      if (dir > 0 && sc.scrollTop + sc.clientHeight < sc.scrollHeight - 2) return sc;
+      if (dir < 0 && sc.scrollTop > 2) return sc;
+      return null;
+    };
+
+    // Wheel / trackpad: one gesture = one page. Inertia from the same gesture is ignored.
+    let lastWheel = 0;
+    let lastAbs = 0;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey) return; // pinch-zoom
+      const dy = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : 0;
+      const now = performance.now();
+      const abs = Math.abs(dy);
+      const fresh = now - lastWheel > 170 || abs > lastAbs * 1.6 + 6;
+      lastWheel = now;
+      lastAbs = abs;
+      if (!dy) return;
+      const dir = dy > 0 ? 1 : -1;
+      if (innerCanScroll(dir)) return; // let the page scroll its own content first
+      e.preventDefault();
+      if (fresh && abs > 2) move(dir);
+    };
+
+    // Keyboard
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.closest("input, textarea, select, [contenteditable=true]") || t.isContentEditable)) return;
+      let dir: 1 | -1 | 0 = 0;
+      if (["ArrowDown", "PageDown"].includes(e.key) || (e.key === " " && !e.shiftKey)) dir = 1;
+      else if (["ArrowUp", "PageUp"].includes(e.key) || (e.key === " " && e.shiftKey)) dir = -1;
+      else if (e.key === "Home") {
+        e.preventDefault();
+        return go(0);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        return go(pages.length - 1);
+      }
+      if (!dir) return;
+      if (e.key === " " && t?.closest("button, a, summary")) return;
+      const sc = innerCanScroll(dir);
+      e.preventDefault();
+      if (sc) sc.scrollBy({ top: dir * sc.clientHeight * 0.6, behavior: "smooth" });
+      else move(dir);
+    };
+
+    // Touch (tablets in landscape)
+    let startY = 0;
+    let startScroll: HTMLElement | null = null;
+    const onTouchStart = (e: TouchEvent) => {
+      startY = e.touches[0].clientY;
+      startScroll = pages[current].querySelector<HTMLElement>(".page-scroll");
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      const dy = startY - e.touches[0].clientY;
+      if (!innerCanScroll(dy > 0 ? 1 : -1)) e.preventDefault();
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      const dy = startY - e.changedTouches[0].clientY;
+      if (Math.abs(dy) < 45) return;
+      const dir = dy > 0 ? 1 : -1;
+      if (startScroll && innerCanScroll(dir)) return;
+      move(dir);
+    };
+
+    // In-page links (#services, /en#faq) jump to the page that holds them.
+    const pageOf = (el: Element | null) => {
+      const p = el?.closest(".page");
+      const i = p ? pages.indexOf(p as HTMLElement) : -1;
+      return i;
+    };
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin || url.pathname !== location.pathname || !url.hash) return;
+      const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+      const i = target ? Math.max(0, pageOf(target)) : 0;
+      e.preventDefault();
+      history.replaceState(null, "", url.hash);
+      unlockAt = 0;
+      go(i);
+    };
+
+    // Keyboard users tabbing into another page are taken to it.
+    const onFocus = (e: FocusEvent) => {
+      const i = pageOf(e.target as Element);
+      if (i >= 0 && i !== current) go(i);
+      pager.scrollTop = 0;
+    };
+    const onPagerScroll = () => {
+      if (pager.scrollTop) pager.scrollTop = 0;
+    };
+    const onResize = () => place(true);
+
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    document.addEventListener("click", onClick, true);
+    pager.addEventListener("focusin", onFocus);
+    pager.addEventListener("scroll", onPagerScroll);
+    window.addEventListener("resize", onResize);
+
+    const hashTarget = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    const startAt = hashTarget ? Math.max(0, pageOf(hashTarget)) : 0;
+    current = startAt;
+    place(true);
+    setIndex(startAt);
+    emit("pager:change", { index: startAt, prev: -1, el: pages[startAt] });
+    playScrub(pages[startAt]);
+
+    return () => {
+      mq.removeEventListener("change", onMq);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
+      document.removeEventListener("click", onClick, true);
+      pager.removeEventListener("focusin", onFocus);
+      pager.removeEventListener("scroll", onPagerScroll);
+      window.removeEventListener("resize", onResize);
+      setPagedScrub(false);
+    };
+  }, []);
+
+  const goTo = useCallback((i: number) => api.current.go(i), []);
+  const total = Math.max(0, labels.length - 1);
+  const last = index >= total && total > 0;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const digits = pad(index).split("").map(Number);
+
+  return (
+    <>
+      <div ref={pagerRef} className="pager">
+        <div ref={trackRef} className="pager-track">
+          {children}
+        </div>
+      </div>
+
+      {/* Right: rolling page number + page dots */}
+      <nav className={`page-index ${index > 0 ? "is-past-hero" : ""}`} aria-label={ui.nav}>
+        <div className="pi-count" aria-hidden="true">
+          <span className="pi-num">
+            {digits.map((d, k) => (
+              <span key={k} className="pi-digit">
+                <span className="pi-strip" style={{ transform: `translateY(${-d * 10}%)` }}>
+                  {Array.from({ length: 10 }, (_, n) => (
+                    <span key={n}>{n}</span>
+                  ))}
+                </span>
+              </span>
+            ))}
+          </span>
+          <span className="pi-total">/ {pad(total)}</span>
+        </div>
+        <p className="pi-label" aria-hidden="true">
+          <span key={index}>{labels[index]}</span>
+        </p>
+        <ol className="pi-dots">
+          {labels.map((l, i) => (
+            <li key={i}>
+              <button
+                type="button"
+                className={i === index ? "is-active" : ""}
+                aria-current={i === index ? "step" : undefined}
+                aria-label={`${ui.page} ${pad(i)}: ${l}`}
+                onClick={() => goTo(i)}
+              />
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      {/* Left: scroll cue + journey progress */}
+      <div className={`scroll-cue ${paged ? "is-paged" : ""} ${last ? "is-last" : ""}`}>
+        <span className="sc-progress" aria-hidden="true">
+          <span style={{ transform: `scaleY(${total ? index / total : 0})` }} />
+        </span>
+        {last ? (
+          <button type="button" className="sc-top" onClick={() => goTo(0)}>
+            <span aria-hidden="true">↑</span> {ui.top}
+          </button>
+        ) : (
+          <button type="button" className="sc-next" onClick={() => goTo(index + 1)} aria-label={`${ui.next}: ${labels[index + 1] ?? ""}`}>
+            <span className="sc-mouse" aria-hidden="true">
+              <i />
+            </span>
+            <span className="sc-text" aria-hidden="true">
+              {ui.scroll}
+            </span>
+            <span className="sc-chev" aria-hidden="true">
+              <i />
+              <i />
+            </span>
+            <span className="sc-upnext" aria-hidden="true">
+              <small>{ui.next}</small>
+              <span key={index}>{labels[index + 1]}</span>
+            </span>
+          </button>
+        )}
+      </div>
+    </>
+  );
+}

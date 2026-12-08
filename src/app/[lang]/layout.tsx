@@ -6,6 +6,7 @@ import { hasLocale, locales, localeTags } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { alternatesFor, absolute, href } from "@/lib/routes";
 import { PreferenceSync } from "@/components/PreferenceSync";
+import { pagedScript } from "@/lib/paged";
 import "../globals.css";
 
 const sans = Geist({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
@@ -95,7 +96,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   return (
     <html lang={localeTags[lang].hreflang} className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript + pagedScript }} />
       </head>
       <body>
         <div className="glass-bg" aria-hidden="true" />

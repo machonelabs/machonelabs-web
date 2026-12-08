@@ -38,6 +38,8 @@ export const en = {
     f2s: "Invoices sent · CRM updated",
   },
   story: {
+    pages: ["Mach One", "The wall", "The cost", "The way through", "The flight plan", "What changes", "Why us", "Questions", "Takeoff"],
+    ui: { scroll: "Scroll", next: "Next", top: "Back to top", page: "Page", nav: "Pages" },
     rail: "Story chapters",
     chapters: ["The wall", "The cost", "The way through", "The flight plan", "What changes", "Why us", "Takeoff"],
     wall: {

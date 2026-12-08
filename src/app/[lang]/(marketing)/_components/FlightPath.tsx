@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Dict } from "@/i18n/types";
+import { ScrollText } from "@/components/ScrollText";
 
 const AT = [0.06, 0.36, 0.64, 0.92];
 
 const PATH = "M20 250 C 160 250, 200 110, 330 130 S 520 270, 640 180 S 820 40, 980 50";
 
-export function FlightPath({ t, chapter }: { t: Dict["process"]; chapter?: React.ReactNode }) {
+export function FlightPath({ t, chapter, statement }: { t: Dict["process"]; chapter?: React.ReactNode; statement?: string }) {
   const STEPS = t.steps.map((s, i) => ({ ...s, at: AT[i] }));
   const sectionRef = useRef<HTMLElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
@@ -34,6 +35,37 @@ export function FlightPath({ t, chapter }: { t: Dict["process"]; chapter?: React
       const angle = (Math.atan2(ahead.y - pt.y, ahead.x - pt.x) * 180) / Math.PI;
       plane.setAttribute("transform", `translate(${pt.x} ${pt.y}) rotate(${angle})`);
     };
+
+    if (document.documentElement.classList.contains("paged")) {
+      let tween = 0;
+      let shown = 0;
+      const run = (to: number, dur: number, delay: number) => {
+        cancelAnimationFrame(tween);
+        const from = shown;
+        const t0 = performance.now() + delay;
+        const tick = (now: number) => {
+          const k = Math.min(1, Math.max(0, (now - t0) / dur));
+          const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+          shown = from + (to - from) * e;
+          setP(shown);
+          place(shown);
+          if (k < 1) tween = requestAnimationFrame(tick);
+        };
+        tween = requestAnimationFrame(tick);
+      };
+      setP(0);
+      place(0);
+      const onChange = (e: Event) => {
+        const el = (e as CustomEvent<{ el: HTMLElement }>).detail.el;
+        if (el.contains(section)) run(1, 2600, 450);
+        else if (shown > 0) run(0, 10, 1100);
+      };
+      window.addEventListener("pager:change", onChange);
+      return () => {
+        cancelAnimationFrame(tween);
+        window.removeEventListener("pager:change", onChange);
+      };
+    }
 
     const update = () => {
       raf = 0;
@@ -62,9 +94,13 @@ export function FlightPath({ t, chapter }: { t: Dict["process"]; chapter?: React
         <div className="wrap flight-head">
           <div>
             {chapter ?? <span className="eyebrow">{t.eyebrow}</span>}
-            <h2 id="process-title" className="h2">
-              {t.h} <span className="accent">{t.hAccent}</span>
-            </h2>
+            {statement ? (
+              <ScrollText as="h2" id="process-title" text={statement} className="statement" />
+            ) : (
+              <h2 id="process-title" className="h2">
+                {t.h} <span className="accent">{t.hAccent}</span>
+              </h2>
+            )}
           </div>
           <p className="muted narrow">{t.sub}</p>
         </div>
