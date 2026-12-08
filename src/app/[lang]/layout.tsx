@@ -2,25 +2,23 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Geist, Geist_Mono } from "next/font/google";
 import { site } from "@/lib/site";
-import { getDict, isLang, locales } from "@/lib/i18n";
-import { ThemeSync } from "@/components/ThemeSync";
+import { hasLocale, locales, localeTags } from "@/i18n/config";
+import { getDictionary } from "@/i18n/get-dictionary";
+import { alternatesFor, absolute, href } from "@/lib/routes";
+import { PreferenceSync } from "@/components/PreferenceSync";
 import "../globals.css";
 
 const sans = Geist({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
-export const dynamicParams = false;
-
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
 
-type Props = { params: Promise<{ lang: string }> };
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
-  if (!isLang(lang)) return {};
-  const t = getDict(lang);
+  if (!hasLocale(lang)) return {};
+  const t = await getDictionary(lang);
   return {
     metadataBase: new URL(site.url),
     title: { default: t.meta.title, template: `%s | ${site.name}` },
@@ -42,18 +40,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     authors: [{ name: site.name, url: site.url }],
     creator: site.name,
     publisher: site.name,
-    alternates: {
-      canonical: `/${lang}`,
-      languages: { "en-CA": "/en", "fr-CA": "/fr", "x-default": "/en" },
-    },
+    alternates: alternatesFor(lang),
     openGraph: {
       type: "website",
-      url: `${site.url}/${lang}`,
+      url: absolute(href(lang)),
       siteName: site.name,
       title: t.meta.title,
       description: t.meta.description,
-      locale: lang === "fr" ? "fr_CA" : "en_CA",
-      alternateLocale: lang === "fr" ? ["en_CA"] : ["fr_CA"],
+      locale: localeTags[lang].og,
+      alternateLocale: locales.filter((l) => l !== lang).map((l) => localeTags[l].og),
     },
     twitter: { card: "summary_large_image", title: t.meta.title, description: t.meta.description },
     robots: {
@@ -77,10 +72,10 @@ export const viewport: Viewport = {
 
 const themeScript = `(function(){try{var t=localStorage.getItem("theme");if(!t){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="light";}})();`;
 
-export default async function RootLayout({ children, params }: Readonly<{ children: React.ReactNode }> & Props) {
+export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
-  if (!isLang(lang)) notFound();
-  const t = getDict(lang);
+  if (!hasLocale(lang)) notFound();
+  const t = await getDictionary(lang);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -98,13 +93,13 @@ export default async function RootLayout({ children, params }: Readonly<{ childr
   };
 
   return (
-    <html lang={t.htmlLang} className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang={localeTags[lang].hreflang} className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
         <div className="glass-bg" aria-hidden="true" />
-        <ThemeSync />
+        <PreferenceSync locale={lang} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         {children}
       </body>

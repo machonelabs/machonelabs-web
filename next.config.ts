@@ -21,15 +21,11 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  reactStrictMode: true,
+  // Locale redirects live in src/proxy.ts (Accept-Language + saved preference).
   images: {
     remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
     formats: ["image/avif", "image/webp"],
-  },
-  async redirects() {
-    return [
-      { source: "/", destination: "/en", permanent: false },
-      { source: "/start", destination: "/en/start", permanent: false },
-    ];
   },
   async headers() {
     return [

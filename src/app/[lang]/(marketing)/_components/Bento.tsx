@@ -1,5 +1,5 @@
-import { Spotlight } from "@/components/Spotlight";
-import type { Dict } from "@/lib/i18n";
+import { Spotlight } from "./Spotlight";
+import type { Dict } from "@/i18n/types";
 
 /** "What we build" as live mini-demos. Pure CSS animation, no JS beyond the spotlight. */
 export function Bento({ t }: { t: Dict["services"] }) {

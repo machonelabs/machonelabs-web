@@ -3,44 +3,41 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LogoMark } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { StartFlow } from "@/components/StartFlow";
-import { getDict, isLang } from "@/lib/i18n";
+import { hasLocale, otherLocale } from "@/i18n/config";
+import { getDictionary } from "@/i18n/get-dictionary";
+import { alternatesFor, href } from "@/lib/routes";
+import { StartFlow } from "./_components/StartFlow";
 
-type Props = { params: Promise<{ lang: string }> };
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[lang]/start">): Promise<Metadata> {
   const { lang } = await params;
-  if (!isLang(lang)) return {};
-  const t = getDict(lang);
+  if (!hasLocale(lang)) return {};
+  const t = await getDictionary(lang);
   return {
     title: t.meta.startTitle,
     description: t.meta.startDescription,
-    alternates: {
-      canonical: `/${lang}/start`,
-      languages: { "en-CA": "/en/start", "fr-CA": "/fr/start", "x-default": "/en/start" },
-    },
+    alternates: alternatesFor(lang, "start"),
   };
 }
 
-export default async function StartPage({ params }: Props) {
+export default async function StartPage({ params }: PageProps<"/[lang]/start">) {
   const { lang } = await params;
-  if (!isLang(lang)) notFound();
-  const t = getDict(lang);
-  const other = lang === "en" ? "fr" : "en";
+  if (!hasLocale(lang)) notFound();
+  const t = await getDictionary(lang);
+  const other = otherLocale(lang);
   return (
     <div className="start-shell">
       <header className="start-top">
-        <Link href={`/${lang}`} className="brand" aria-label={t.nav.home}>
+        <Link href={href(lang)} className="brand" aria-label={t.nav.home}>
           <LogoMark />
           <span>Mach One Labs</span>
         </Link>
         <div className="header-right">
-          <a href={`/${other}/start`} className="lang-switch" hrefLang={other} aria-label={t.nav.lang}>
+          <a href={href(other, "start")} className="lang-switch" hrefLang={other} aria-label={t.nav.lang}>
             <span className={lang === "en" ? "on" : ""}>EN</span>
             <span className={lang === "fr" ? "on" : ""}>FR</span>
           </a>
           <ThemeToggle label={t.nav.theme} />
-          <Link href={`/${lang}`} className="start-close" aria-label={t.start.close}>
+          <Link href={href(lang)} className="start-close" aria-label={t.start.close}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>

@@ -2,26 +2,28 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Header } from "@/components/Header";
-import { Bento } from "@/components/Bento";
-import { FlightPath } from "@/components/FlightPath";
 import { Reveal } from "@/components/Reveal";
 import { Socials } from "@/components/Socials";
 import { LogoMark } from "@/components/Logo";
-import { BusyworkCalculator } from "@/components/BusyworkCalculator";
+import { hasLocale, localeTags, otherLocale } from "@/i18n/config";
+import { getDictionary } from "@/i18n/get-dictionary";
+import { href } from "@/lib/routes";
 import { site } from "@/lib/site";
-import { getDict, isLang } from "@/lib/i18n";
+import { Bento } from "./_components/Bento";
+import { FlightPath } from "./_components/FlightPath";
+import { BusyworkCalculator } from "./_components/BusyworkCalculator";
 
-
-export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
+export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
-  if (!isLang(lang)) notFound();
-  const t = getDict(lang);
-  const start = `/${lang}/start`;
+  if (!hasLocale(lang)) notFound();
+  const t = await getDictionary(lang);
+  const start = href(lang, "start");
+  const other = otherLocale(lang);
 
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    inLanguage: t.htmlLang,
+    inLanguage: localeTags[lang].hreflang,
     mainEntity: t.faq.items.map((f) => ({
       "@type": "Question",
       name: f.q,
@@ -32,7 +34,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
     "@context": "https://schema.org",
     "@type": "OfferCatalog",
     name: t.services.eyebrow,
-    inLanguage: t.htmlLang,
+    inLanguage: localeTags[lang].hreflang,
     itemListElement: t.footer.serviceLinks.map((name) => ({
       "@type": "Offer",
       itemOffered: { "@type": "Service", name, provider: { "@type": "Organization", name: site.name } },
@@ -223,7 +225,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       <footer className="footer">
         <div className="wrap footer-grid">
           <div className="footer-brand">
-            <Link href={`/${lang}`} className="brand" aria-label={t.nav.home}>
+            <Link href={href(lang)} className="brand" aria-label={t.nav.home}>
               <LogoMark size={30} />
               <span>Mach One Labs</span>
             </Link>
@@ -249,7 +251,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             <h2>{t.footer.contact}</h2>
             <a href={`mailto:${site.email}`}>{site.email}</a>
             <span className="muted">{t.footer.location}</span>
-            <a href={lang === "en" ? "/fr" : "/en"} hrefLang={lang === "en" ? "fr" : "en"}>
+            <a href={href(other)} hrefLang={other}>
               {t.nav.lang}
             </a>
           </div>

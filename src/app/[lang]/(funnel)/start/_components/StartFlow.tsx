@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { site } from "@/lib/site";
-import type { Dict } from "@/lib/i18n";
+import type { Dict } from "@/i18n/types";
 
 type T = Dict["start"];
 type Step = "intro" | "name" | "type" | "week" | "wand" | "reco" | "time" | "budget" | "contact" | "done";

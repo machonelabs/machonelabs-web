@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Dict } from "@/lib/i18n";
+import type { Dict } from "@/i18n/types";
 
 const AT = [0.06, 0.36, 0.64, 0.92];
 

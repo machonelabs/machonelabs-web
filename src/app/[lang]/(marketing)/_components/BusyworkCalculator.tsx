@@ -2,7 +2,9 @@
 
 import { useId, useState } from "react";
 import Link from "next/link";
-import type { Dict, Lang } from "@/lib/i18n";
+import type { Dict, Locale } from "@/i18n/types";
+import { localeTags } from "@/i18n/config";
+import { href } from "@/lib/routes";
 
 const WEEKS = 48;
 
@@ -60,7 +62,7 @@ function Stepper({ id, label, value, min, max, step, display, onChange, less, mo
   );
 }
 
-export function BusyworkCalculator({ t, lang }: { t: Dict["calc"]; lang: Lang }) {
+export function BusyworkCalculator({ t, lang }: { t: Dict["calc"]; lang: Locale }) {
   const [people, setPeople] = useState(2);
   const [hours, setHours] = useState(6);
   const [rate, setRate] = useState(35);
@@ -68,7 +70,7 @@ export function BusyworkCalculator({ t, lang }: { t: Dict["calc"]; lang: Lang })
 
   const yearlyHours = people * hours * WEEKS;
   const yearlyCost = yearlyHours * rate;
-  const locale = lang === "fr" ? "fr-CA" : "en-CA";
+  const locale = localeTags[lang].hreflang;
   const money = (n: number) =>
     new Intl.NumberFormat(locale, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n);
   const compact = (n: number) =>
@@ -153,7 +155,7 @@ export function BusyworkCalculator({ t, lang }: { t: Dict["calc"]; lang: Lang })
           </b>
         </div>
         <div className="calc-actions">
-          <Link href={`/${lang}/start`} className="btn btn-dark btn-lg">
+          <Link href={href(lang, "start")} className="btn btn-dark btn-lg">
             {t.cta}
           </Link>
           <p className="calc-note">{t.disclaimer}</p>

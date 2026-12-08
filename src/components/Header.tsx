@@ -1,20 +1,22 @@
 import Link from "next/link";
 import { LogoMark } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import type { Dict, Lang } from "@/lib/i18n";
+import { otherLocale } from "@/i18n/config";
+import type { Dict, Locale } from "@/i18n/types";
+import { href } from "@/lib/routes";
 
-export function Header({ t, lang }: { t: Dict; lang: Lang }) {
-  const other: Lang = lang === "en" ? "fr" : "en";
+export function Header({ t, lang }: { t: Dict; lang: Locale }) {
+  const other = otherLocale(lang);
   const links = [
-    { href: `/${lang}#services`, label: t.nav.services },
-    { href: `/${lang}#process`, label: t.nav.process },
-    { href: `/${lang}#why`, label: t.nav.why },
-    { href: `/${lang}#faq`, label: t.nav.faq },
+    { href: href(lang, "home", "services"), label: t.nav.services },
+    { href: href(lang, "home", "process"), label: t.nav.process },
+    { href: href(lang, "home", "why"), label: t.nav.why },
+    { href: href(lang, "home", "faq"), label: t.nav.faq },
   ];
   return (
     <header className="site-header">
       <div className="header-bar">
-        <Link href={`/${lang}`} className="brand" aria-label={t.nav.home}>
+        <Link href={href(lang)} className="brand" aria-label={t.nav.home}>
           <LogoMark />
           <span>Mach One Labs</span>
         </Link>
@@ -30,12 +32,12 @@ export function Header({ t, lang }: { t: Dict; lang: Lang }) {
             <i aria-hidden="true" />
             {t.nav.status}
           </span>
-          <a href={`/${other}`} className="lang-switch" hrefLang={other} aria-label={t.nav.lang}>
+          <a href={href(other)} className="lang-switch" hrefLang={other} aria-label={t.nav.lang}>
             <span className={lang === "en" ? "on" : ""}>EN</span>
             <span className={lang === "fr" ? "on" : ""}>FR</span>
           </a>
           <ThemeToggle label={t.nav.theme} />
-          <Link href={`/${lang}/start`} className="btn btn-dark btn-sm header-cta">
+          <Link href={href(lang, "start")} className="btn btn-dark btn-sm header-cta">
             {t.nav.cta}
           </Link>
           <details className="nav-mobile">
@@ -50,10 +52,10 @@ export function Header({ t, lang }: { t: Dict; lang: Lang }) {
                   {l.label}
                 </a>
               ))}
-              <a href={`/${other}`} hrefLang={other}>
+              <a href={href(other)} hrefLang={other}>
                 {t.nav.lang}
               </a>
-              <Link href={`/${lang}/start`} className="btn btn-dark">
+              <Link href={href(lang, "start")} className="btn btn-dark">
                 {t.nav.cta}
               </Link>
             </nav>
