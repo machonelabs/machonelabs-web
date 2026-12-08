@@ -170,7 +170,7 @@ export const fr: Dict = {
     eyebrow: "Petit calcul",
     h: "Combien vous coûtent",
     hAccent: "les tâches répétitives?",
-    sub: "Déplacez les curseurs pour voir combien le travail répétitif coûte à votre entreprise chaque année.",
+    sub: "Appuyez sur + ou − pour voir combien le travail répétitif coûte à votre entreprise chaque année.",
     people: "Personnes qui font des tâches répétitives",
     hours: "Heures chacune, par semaine",
     rate: "Coût horaire moyen",

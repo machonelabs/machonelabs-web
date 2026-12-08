@@ -168,7 +168,7 @@ export const en = {
     eyebrow: "Quick math",
     h: "What is busywork",
     hAccent: "costing you?",
-    sub: "Move the sliders to see how much repetitive work costs your business every year.",
+    sub: "Tap + or − to see what repetitive work costs your business every year.",
     people: "People doing repetitive tasks",
     hours: "Hours each, per week",
     rate: "Average hourly cost",

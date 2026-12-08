@@ -48,15 +48,18 @@ export function createJet(canvas: HTMLCanvasElement): () => void {
     g.computeVertexNormals();
     return g;
   };
+  // Nose, tail fold, a crease on each wing (gives faceted light) and the wing tips.
   const N = [1.75, 0.02, 0];
   const T = [-1.05, 0.05, 0];
-  const WL = [-1.2, 0.28, -1.22];
-  const WR = [-1.2, 0.28, 1.22];
-  const KL = [-0.98, -0.42, -0.05];
-  const KR = [-0.98, -0.42, 0.05];
-  const wingGeo = tri([N, T, WL, N, WR, T]);
+  const CL = [-1.12, 0.1, -0.5];
+  const CR = [-1.12, 0.1, 0.5];
+  const WL = [-1.22, 0.46, -1.25];
+  const WR = [-1.22, 0.46, 1.25];
+  const KL = [-0.98, -0.46, -0.06];
+  const KR = [-0.98, -0.46, 0.06];
+  const wingGeo = tri([N, T, CL, N, CL, WL, N, CR, T, N, WR, CR]);
   const keelGeo = tri([N, KL, T, N, T, KR]);
-  const edgeGeo = new THREE.EdgesGeometry(wingGeo, 1);
+  const edgeGeo = new THREE.EdgesGeometry(wingGeo, 4);
 
   const paperMat = new THREE.MeshStandardMaterial({ color: 0xfdfcf9, roughness: 0.9, metalness: 0, side: THREE.DoubleSide, flatShading: true });
   const keelMat = new THREE.MeshStandardMaterial({ color: ACCENT, roughness: 0.7, metalness: 0, side: THREE.DoubleSide, flatShading: true });
@@ -119,7 +122,7 @@ export function createJet(canvas: HTMLCanvasElement): () => void {
       dx /= len;
       dy /= len;
       const k = p.age / LIFE;
-      const w = s * (0.03 + 0.12 * k) * Math.min(1, i / 4);
+      const w = s * (0.05 + 0.2 * k) * Math.min(1, i / 4);
       const o = i * 6;
       tPos[o] = p.x - dy * w;
       tPos[o + 1] = p.y + dx * w;
@@ -127,7 +130,7 @@ export function createJet(canvas: HTMLCanvasElement): () => void {
       tPos[o + 3] = p.x + dy * w;
       tPos[o + 4] = p.y - dx * w;
       tPos[o + 5] = p.z;
-      const a = Math.pow(1 - k, 1.6) * 0.5 * Math.min(1, i / 3);
+      const a = Math.pow(1 - k, 1.5) * 0.62 * Math.min(1, i / 3);
       const c = i * 8;
       tCol[c] = tCol[c + 4] = r;
       tCol[c + 1] = tCol[c + 5] = g;
@@ -207,8 +210,8 @@ export function createJet(canvas: HTMLCanvasElement): () => void {
   let last = born;
   let first = true;
   let pitch = 0.1;
-  let roll = 0.55;
-  let yaw = -0.4;
+  let roll = 0.38;
+  let yaw = -0.55;
   let armed = true;
   let drawn = false;
   let dark: boolean | null = null;
@@ -253,7 +256,7 @@ export function createJet(canvas: HTMLCanvasElement): () => void {
       }
       if (heroT < 0.12) armed = true;
     } else if (mode === "cta") {
-      const end: V2 = mobile ? { x: 0.4 * hw, y: 0.62 * hh } : { x: 0.6 * hw, y: 0.48 * hh };
+      const end: V2 = mobile ? { x: 0.42 * hw, y: 0.7 * hh } : { x: 0.66 * hw, y: 0.66 * hh };
       target = bez({ x: -1.6 * hw, y: -0.35 * hh }, { x: -0.2 * hw, y: 0.95 * hh }, end, easeOut(ctaT));
       calm = clamp((ctaT - 0.75) / 0.25, 0, 1);
     } else {
@@ -272,8 +275,8 @@ export function createJet(canvas: HTMLCanvasElement): () => void {
     first = false;
 
     const targetPitch = clamp(Math.atan2(vy, Math.abs(vx) + 2.5), -0.6, 1.0) + 0.08 + ptr.y * 0.12 * calm;
-    const targetRoll = 0.55 + Math.sin(t * 0.9) * 0.1 * calm - clamp(vy * 0.03, -0.3, 0.3) + ptr.x * 0.2 * calm;
-    const targetYaw = -0.4 + ptr.x * 0.35 * calm;
+    const targetRoll = 0.38 + Math.sin(t * 0.9) * 0.1 * calm - clamp(vy * 0.03, -0.3, 0.3) + ptr.x * 0.2 * calm;
+    const targetYaw = -0.55 + ptr.x * 0.4 * calm;
     const s = Math.min(1, dt * 4);
     pitch += (targetPitch - pitch) * s;
     roll += (targetRoll - roll) * s;
