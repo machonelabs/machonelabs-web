@@ -130,7 +130,7 @@ export function StartFlow({ t }: { t: T }) {
   const progress = Math.round((i / (FLOW.length - 1)) * 100);
   const others = SOLUTIONS.filter((s) => !plan.includes(s));
 
-  const Options = ({
+  const renderOptions = ({
     opts,
     value,
     onPick,
@@ -164,7 +164,7 @@ export function StartFlow({ t }: { t: T }) {
     </div>
   );
 
-  const Nav = ({ next = false }: { next?: boolean }) => (
+  const renderNav = ({ next = false }: { next?: boolean }) => (
     <div className="start-nav">
       {i > 0 && step !== "done" ? (
         <button type="button" className="btn btn-line" onClick={() => go(-1)}>
@@ -231,7 +231,7 @@ export function StartFlow({ t }: { t: T }) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
-              <Nav next />
+              {renderNav({ next: true })}
               <p className="start-tip">{t.enter}</p>
             </>
           )}
@@ -240,8 +240,8 @@ export function StartFlow({ t }: { t: T }) {
             <>
               <h1 className="start-q">{hi(t.typeQ)}</h1>
               <p className="start-hint">{t.typeHint}</p>
-              <Options opts={t.types} value={type} onPick={single(setType)} />
-              <Nav />
+              {renderOptions({ opts: t.types, value: type, onPick: single(setType) })}
+              {renderNav({})}
             </>
           )}
 
@@ -249,8 +249,8 @@ export function StartFlow({ t }: { t: T }) {
             <>
               <h1 className="start-q">{t.weekQ}</h1>
               <p className="start-hint">{t.weekHint}</p>
-              <Options opts={t.weeks} value={week} onPick={(v) => toggle(week, setWeek, v)} multi />
-              <Nav next />
+              {renderOptions({ opts: t.weeks, value: week, onPick: (v) => toggle(week, setWeek, v), multi: true })}
+              {renderNav({ next: true })}
             </>
           )}
 
@@ -258,15 +258,11 @@ export function StartFlow({ t }: { t: T }) {
             <>
               <h1 className="start-q">{t.wandQ}</h1>
               <p className="start-hint">{t.wandHint}</p>
-              <Options
-                opts={t.wands}
-                value={wand}
-                onPick={(v) => {
+              {renderOptions({ opts: t.wands, value: wand, onPick: (v) => {
                   if (v !== wand) setPlan([]);
                   single(setWand)(v);
-                }}
-              />
-              <Nav />
+                } })}
+              {renderNav({})}
             </>
           )}
 
@@ -302,15 +298,15 @@ export function StartFlow({ t }: { t: T }) {
                   </div>
                 </>
               )}
-              <Nav next />
+              {renderNav({ next: true })}
             </>
           )}
 
           {step === "time" && (
             <>
               <h1 className="start-q">{t.timeQ}</h1>
-              <Options opts={t.times} value={time} onPick={single(setTime)} />
-              <Nav />
+              {renderOptions({ opts: t.times, value: time, onPick: single(setTime) })}
+              {renderNav({})}
             </>
           )}
 
@@ -318,8 +314,8 @@ export function StartFlow({ t }: { t: T }) {
             <>
               <h1 className="start-q">{t.budgetQ}</h1>
               <p className="start-hint">{t.budgetHint}</p>
-              <Options opts={t.budgets} value={budget} onPick={single(setBudget)} />
-              <Nav />
+              {renderOptions({ opts: t.budgets, value: budget, onPick: single(setBudget) })}
+              {renderNav({})}
             </>
           )}
 
