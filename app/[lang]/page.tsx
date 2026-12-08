@@ -150,32 +150,32 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 
         {/* 3. Problem */}
         <section className="section section-tight" aria-labelledby="pain-title">
-          <Reveal className="wrap section-head">
-            <span className="eyebrow">{t.pain.eyebrow}</span>
-            <h2 id="pain-title" className="h2">
-              {t.pain.h} <span className="accent">{t.pain.hAccent}</span>
-            </h2>
-          </Reveal>
-          <ul className="wrap pains">
-            {t.pain.items.map((p, i) => (
-              <li key={p.title}>
-                <Reveal delay={i * 90} className="pain glass-card">
-                  <span className="pain-x" aria-hidden="true">
-                    ×
-                  </span>
-                  <h3>{p.title}</h3>
-                  <p>{p.text}</p>
-                </Reveal>
-              </li>
-            ))}
-          </ul>
+          <div className="wrap pain-grid">
+            <Reveal className="pain-head">
+              <span className="eyebrow">{t.pain.eyebrow}</span>
+              <h2 id="pain-title" className="h2">
+                {t.pain.h} <span className="accent">{t.pain.hAccent}</span>
+              </h2>
+            </Reveal>
+            <ol className="pain-list">
+              {t.pain.items.map((p, i) => (
+                <li key={p.title}>
+                  <Reveal delay={i * 90} className="pain-row">
+                    <span className="pain-n">{String(i + 1).padStart(2, "0")}</span>
+                    <div>
+                      <h3>{p.title}</h3>
+                      <p>{p.text}</p>
+                    </div>
+                  </Reveal>
+                </li>
+              ))}
+            </ol>
+          </div>
           <Reveal className="wrap fix-line">
-            <p>
-              <span className="fix-check" aria-hidden="true">
-                ✓
-              </span>
-              {t.pain.fix}
-            </p>
+            <p>{t.pain.fix}</p>
+            <Link href={start} className="text-link fix-link">
+              {t.hero.cta} →
+            </Link>
           </Reveal>
         </section>
 
