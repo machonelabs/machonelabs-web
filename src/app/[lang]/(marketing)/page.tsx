@@ -136,7 +136,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               <ul className="wrap promises">
                 {t.why.items.map((p, i) => (
                   <li key={p.title}>
-                    <Reveal delay={i * 70} className="promise glass-card">
+                    <Reveal delay={i * 70} className="promise">
                       <span className="promise-k">{String(i + 1).padStart(2, "0")}</span>
                       <h3>{p.title}</h3>
                       <p>{p.text}</p>
@@ -163,7 +163,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                     .
                   </p>
                 </Reveal>
-                <div className="faq-list glass-card">
+                <div className="faq-list">
                   {t.faq.items.map((f) => (
                     <details key={f.q} className="faq">
                       <summary>

@@ -27,7 +27,7 @@ function Beat({ i, title, text }: { i: number; title: string; text: string }) {
   const ref = useRef<HTMLLIElement>(null);
   useScrub(ref, 0.96 - i * 0.07, 0.58 - i * 0.07);
   return (
-    <li ref={ref} className="beat glass-card">
+    <li ref={ref} className="beat">
       <BeatArt i={i} />
       <h3>{title}</h3>
       <p>{text}</p>

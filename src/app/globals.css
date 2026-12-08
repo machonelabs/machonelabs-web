@@ -4233,3 +4233,137 @@ html:not(.paged) .page-index {
 html:not(.paged) .page-index .pi-num {
   font-size: 44px;
 }
+
+/* =========================================================
+   Editorial layout: cards only where they hold something
+   (service demos, the calculator, the final call to action).
+   Everything else sits on the page, separated by rules and space.
+   ========================================================= */
+:root {
+  --gap-col: clamp(28px, 3.4vw, 56px);
+  --gap-head: clamp(28px, 5vh, 56px);
+}
+.section-head {
+  gap: 16px;
+  margin-bottom: var(--gap-head);
+}
+
+/* The wall: three columns with a top rule */
+.beats {
+  gap: var(--gap-col);
+}
+.beat {
+  padding: 24px 0 0;
+  border-top: 1px solid var(--line);
+}
+.beat h3 {
+  margin: 20px 0 10px;
+}
+.beat-art {
+  max-width: 180px;
+}
+
+/* Process: a timeline of steps, not boxes */
+.flight-steps {
+  gap: var(--gap-col);
+}
+.flight-steps > .flight-step,
+[data-theme="dark"] .flight-steps > .flight-step {
+  padding: 22px 0 0;
+  border: 0;
+  border-top: 2px solid var(--line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transform: none;
+  transition: filter 0.6s ease, border-color 0.6s ease;
+}
+.flight-steps > .flight-step.on {
+  border-top-color: var(--accent);
+  box-shadow: none;
+}
+.flight-step h3 {
+  margin-top: 12px;
+}
+
+/* Why us: numbered points in a 3 × 2 grid with hairlines */
+.promises {
+  gap: 40px var(--gap-col);
+}
+.promises .promise,
+[data-theme="dark"] .promises .promise {
+  height: auto;
+  padding: 22px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.promises .promise:hover {
+  transform: none;
+  box-shadow: none;
+}
+.promise-k {
+  width: auto;
+  height: auto;
+  background: none;
+  border-radius: 0;
+  justify-content: flex-start;
+}
+.promise h3 {
+  margin: 12px 0 8px;
+}
+
+/* FAQ: a plain list with dividers */
+.faq-list {
+  padding: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+}
+.faq:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+/* What changes: the improvement is underlined, not boxed */
+.ba-after {
+  padding: 0 0 10px;
+  border-radius: 0;
+}
+.ba-after::before {
+  inset: auto 0 0 0;
+  height: 2px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+/* Page number: chapter name small, right on top of the big number */
+.page-index {
+  gap: 2px;
+}
+.page-index .pi-count {
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 8px;
+}
+.page-index .pi-total {
+  order: 1;
+  padding-bottom: 0.9em;
+}
+.page-index .pi-label {
+  margin-bottom: -4px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+}
+@media (max-width: 900px) {
+  .beats,
+  .promises {
+    gap: 32px;
+  }
+}
