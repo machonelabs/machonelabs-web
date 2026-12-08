@@ -582,7 +582,7 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
     const cruise = m
       ? { x: 0.08 * hw, y: -0.74 * hh, z: 0 }
       : narrow
-        ? { x: 0.5 * hw, y: TUNE.lookY + 0.5 * hh, z: 0 }
+        ? { x: 0.36 * hw, y: TUNE.lookY + 0.4 * hh, z: 0 }
         : { x: TUNE.jetX * hw, y: TUNE.jetY, z: 0 };
     const centre = m ? { x: 0, y: -0.15 * hh, z: 0.6 } : { x: 0.12 * hw, y: TUNE.jetY + 0.1, z: 0.4 };
     const far = { x: 30, y: 7, z: -80 };
