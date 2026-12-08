@@ -88,11 +88,18 @@ export type SkyOptions = {
   reduced: boolean;
 };
 
-export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Promise<() => void> {
+export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Promise<{ dispose: () => void; still: boolean }> {
   const mobileQuery = window.matchMedia("(max-width: 760px)");
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobileQuery.matches ? 1.5 : 1.75));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+  // No GPU (software rasteriser, e.g. headless test browsers or very old devices):
+  // draw one still frame instead of animating, so the page stays responsive.
+  const gl = renderer.getContext();
+  const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+  const gpuName = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+  let still = opts.reduced || /swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpuName);
   renderer.toneMappingExposure = 1.05;
 
   const scene = new THREE.Scene();
@@ -493,9 +500,11 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
     hemi.groundColor.set(p.hemiGround);
     coneUniforms.uTint.value.set(next === "dark" ? 0xffe2cc : 0xffffff);
     renderer.setClearColor(p.horizon);
-    envRT?.dispose();
-    envRT = pmrem.fromScene(envScene, 0.02, 0.1, 1000);
-    scene.environment = envRT.texture;
+    if (!still) {
+      envRT?.dispose();
+      envRT = pmrem.fromScene(envScene, 0.02, 0.1, 1000);
+      scene.environment = envRT.texture;
+    }
     return true;
   }
   applyTheme();
@@ -513,7 +522,7 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
   resize();
   const ro = new ResizeObserver(() => {
     resize();
-    if (opts.reduced) draw(0, 0);
+    if (still) draw(0, 0);
   });
   ro.observe(canvas);
 
@@ -528,11 +537,11 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
   const camUp = new THREE.Vector3();
 
   function draw(time: number, dt: number) {
-    const raw = opts.reduced ? 0 : opts.getProgress();
+    const raw = still ? 0 : opts.getProgress();
     pS += (raw - pS) * Math.min(1, dt * 7 || 1);
     const p = pS;
 
-    if (lastP < 0.5 && p >= 0.5 && !opts.reduced) {
+    if (lastP < 0.5 && p >= 0.5 && !still) {
       boomAt = time;
       opts.onBoom();
     }
@@ -574,7 +583,7 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
 
     // Jet path: cruise (beside the headline) → centre stage → streak off toward the sun.
     const t = time / 1000;
-    const bob = opts.reduced ? 0 : Math.sin(t * 0.9) * 0.05;
+    const bob = still ? 0 : Math.sin(t * 0.9) * 0.05;
     const toCentre = smooth(0.14, 0.48, p);
     const away = Math.pow(smooth(0.52, 0.88, p), 2.2);
     // Squarer screens: lift the jet into the open sky so it never crosses the copy.
@@ -593,7 +602,7 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
     );
     jet.scale.setScalar(fit);
     jet.rotation.set(
-      0.06 + Math.sin(t * 0.7) * 0.03 * (opts.reduced ? 0 : 1),
+      0.06 + Math.sin(t * 0.7) * 0.03 * (still ? 0 : 1),
       lerp(TUNE.yaw, TUNE.yaw + 0.22, toCentre) + away * 0.5,
       0.05 + away * 0.12,
     );
@@ -636,15 +645,35 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
   let raf = 0;
   let running = false;
   let last = performance.now();
+  let slowFrames = 0;
+  let frames = 0;
+  let downgraded = false;
   const loop = (now: number) => {
     raf = requestAnimationFrame(loop);
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const raw = now - last;
+    const dt = Math.min(0.05, raw / 1000);
     last = now;
     applyTheme();
+    const t0 = performance.now();
     draw(now, dt);
+    // Adaptive quality: if this device can't keep up, lower resolution, then stop animating.
+    if (++frames > 20 && (raw > 45 || performance.now() - t0 > 30)) slowFrames++;
+    else slowFrames = Math.max(0, slowFrames - 1);
+    if (slowFrames > 25) {
+      slowFrames = 0;
+      if (!downgraded) {
+        downgraded = true;
+        renderer.setPixelRatio(1);
+        resize();
+      } else {
+        still = true;
+        stop();
+        draw(now, 0);
+      }
+    }
   };
   const start = () => {
-    if (running || opts.reduced) return;
+    if (running || still) return;
     running = true;
     last = performance.now();
     raf = requestAnimationFrame(loop);
@@ -657,16 +686,17 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
   const io = new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()), { rootMargin: "100px" });
   io.observe(canvas);
   const themeObserver = new MutationObserver(() => {
-    if (applyTheme() && opts.reduced) draw(0, 0);
+    if (applyTheme() && still) draw(0, 0);
   });
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   draw(performance.now(), 0);
-  if (!opts.reduced) start();
+  if (!still) start();
   const w = window as unknown as { __sky?: unknown; __skyDebug?: unknown };
   if (w.__sky === TUNE) w.__skyDebug = { scene, camera, jet, vaporCone, burner, renderer, THREE };
 
-  return () => {
+  const startedStill = still;
+  const dispose = () => {
     stop();
     io.disconnect();
     ro.disconnect();
@@ -684,6 +714,7 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
     pmrem.dispose();
     renderer.dispose();
   };
+  return { dispose, still: startedStill };
 }
 
 /**

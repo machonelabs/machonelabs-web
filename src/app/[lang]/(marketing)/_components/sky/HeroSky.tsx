@@ -76,11 +76,13 @@ export function HeroSky({ children, after, label, hint }: { children: ReactNode;
             },
           });
         })
-        .then((d) => {
+        .then(({ dispose: d, still }) => {
           if (cancelled) d();
           else {
             dispose = d;
             el.classList.add("is-ready");
+            // Without a GPU the sky is a still image, so drop the scroll pinning.
+            if (still && !reduced) section.current?.setAttribute("data-still", "");
           }
         })
         .catch(() => {

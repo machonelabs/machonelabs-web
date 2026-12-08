@@ -3398,3 +3398,14 @@ svg.footer-word text {
     display: none;
   }
 }
+.sky-hero[data-still] {
+  height: auto;
+}
+.sky-hero[data-still] .sky-stage {
+  position: relative;
+  min-height: 100svh;
+}
+.sky-hero[data-still] .sky-after,
+.sky-hero[data-still] .sky-hint {
+  display: none;
+}
