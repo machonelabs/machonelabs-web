@@ -21,13 +21,13 @@ type Palette = {
 };
 const PALETTES: Record<"light" | "dark", Palette> = {
   light: {
-    zenith: 0x2f6fc4,
-    horizon: 0xcfe2f4,
-    haze: 0xeef2f6,
+    zenith: 0x1f5fb8,
+    horizon: 0xa7c8ec,
+    haze: 0xdce6f1,
     sun: 0xfff1d0,
     sunLight: 0xfff4e0,
     cloudLit: 0xffffff,
-    cloudShade: 0x9fb0c6,
+    cloudShade: 0x8d9fb8,
     hemiSky: 0xbcd6f2,
     hemiGround: 0xe9edf2,
   },
@@ -47,17 +47,18 @@ const SUN_DIR = new THREE.Vector3(0.62, 0.16, -0.77).normalize();
 
 /** Composition knobs (exported so they can be tuned live in a harness). */
 export const TUNE = {
-  camY: 1.9,
+  camY: 1.7,
   camZ: 10,
-  lookY: 0.3,
-  yaw: -0.68,
+  lookY: 0.75,
+  yaw: -0.8,
   jetX: 0.5, // fraction of the visible half-width
-  jetY: 0.15,
-  jetFit: 5.4, // visible half-width that fits the jet at scale 1
+  jetY: 0.35,
+  jetFit: 4.6, // visible half-width that fits the jet at scale 1
   exposure: 1.05,
   cloudAlpha: 1,
-  fogNear: 14,
-  fogFar: 120,
+  fogNear: 20,
+  fogFar: 160,
+  cone: -1, // >= 0 forces the vapor cone (debug)
 };
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -123,7 +124,7 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
         void main() {
           vec3 d = normalize(vDir);
           float h = d.y;
-          vec3 col = mix(uHorizon, uZenith, pow(smoothstep(-0.02, 0.7, h), 0.75));
+          vec3 col = mix(uHorizon, uZenith, pow(smoothstep(-0.02, 0.42, h), 0.7));
           col = mix(col, uHaze, smoothstep(0.0, -0.3, h));
           float s = max(dot(d, normalize(uSunDir)), 0.0);
           col += uSun * (pow(s, 1200.0) * 3.0 + pow(s, 64.0) * 0.45 + pow(s, 8.0) * 0.18);
@@ -145,9 +146,10 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
   await yieldToMain();
 
   // ---------- Jet ----------
-  const metal = new THREE.MeshStandardMaterial({ color: 0xc7cdd6, metalness: 0.72, roughness: 0.3 });
+  const metal = new THREE.MeshStandardMaterial({ color: 0xaab1bb, metalness: 0.82, roughness: 0.34 });
   const darkMetal = new THREE.MeshStandardMaterial({ color: 0x252a33, metalness: 0.65, roughness: 0.42, side: THREE.DoubleSide });
-  const accent = new THREE.MeshStandardMaterial({ color: ACCENT, metalness: 0.35, roughness: 0.36 });
+  const accent = new THREE.MeshStandardMaterial({ color: ACCENT, metalness: 0.3, roughness: 0.4 });
+  const graphite = new THREE.MeshStandardMaterial({ color: 0x3b414b, metalness: 0.75, roughness: 0.38 });
   const canopyMat = new THREE.MeshPhysicalMaterial({ color: 0xb48a3c, metalness: 0.65, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.04 });
 
   const jet = new THREE.Group();
@@ -201,13 +203,20 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
   tailMesh.position.y = -0.03;
   jet.add(tailMesh);
 
-  const fin = extrude(shape([[-1.15, 0], [-1.8, 0.95], [-2.02, 0.95], [-1.98, 0]]), 0.04);
+  const fin = extrude(shape([[-1.15, 0], [-1.72, 0.84], [-1.96, 0.84], [-1.98, 0]]), 0.04);
+  const finTip = extrude(shape([[-1.72, 0.84], [-1.8, 0.96], [-2.02, 0.96], [-1.96, 0.84]]), 0.042);
   for (const side of [1, -1]) {
-    const f = new THREE.Mesh(fin, accent);
-    f.position.set(0, 0.12, 0.26 * side);
-    f.rotation.x = 0.28 * side;
-    jet.add(f);
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(fin, graphite), new THREE.Mesh(finTip, accent));
+    g.position.set(0, 0.12, 0.26 * side);
+    g.rotation.x = 0.28 * side;
+    jet.add(g);
   }
+  // Orange pin-stripe along the spine.
+  const stripe = new THREE.BoxGeometry(1.6, 0.012, 0.05);
+  const stripeMesh = new THREE.Mesh(stripe, accent);
+  stripeMesh.position.set(-0.35, 0.3, 0);
+  jet.add(stripeMesh);
 
   const intake = new THREE.BoxGeometry(0.7, 0.18, 0.09);
   for (const side of [1, -1]) {
@@ -284,8 +293,9 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
       void main() {
         float streak = noise(vec2(vA * 9.0, vT * 3.0 - uTime * 1.5)) * 0.6 + noise(vec2(vA * 26.0, vT * 8.0 - uTime * 3.0)) * 0.4;
         float body = smoothstep(0.0, 0.1, vT) * pow(1.0 - vT, 0.7);
-        float a = uAmt * body * (0.35 + 0.65 * streak) * (0.45 + 0.75 * vFres);
-        gl_FragColor = vec4(uTint, clamp(a, 0.0, 0.92));
+        float a = uAmt * body * (0.45 + 0.75 * streak) * (0.55 + 0.9 * vFres) * 1.25;
+        vec3 col = mix(uTint * vec3(0.8, 0.85, 0.92), uTint, vFres);
+        gl_FragColor = vec4(col, clamp(a, 0.0, 0.95));
         #include <colorspace_fragment>
       }`,
   });
@@ -293,6 +303,8 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
   vaporCone.rotation.z = -Math.PI / 2; // apex forward
   vaporCone.position.x = 0.35;
   vaporCone.visible = false;
+  vaporCone.renderOrder = 3;
+  burner.renderOrder = 2;
   jet.add(vaporCone);
 
   scene.add(jet);
@@ -323,6 +335,7 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
     );
     m.rotation.y = Math.PI / 2; // perpendicular to the flight path
     m.visible = false;
+    m.renderOrder = 4;
     scene.add(m);
     return m;
   });
@@ -542,7 +555,7 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
     camera.position.set(
       Math.sin(time * 0.037) * shake * 4,
       (m ? TUNE.camY - 0.6 : TUNE.camY) + Math.sin(time * 0.051) * shake * 3,
-      lerp(camZ, camZ - 1.4, smooth(0.15, 0.5, p)),
+      lerp(camZ, camZ - 0.8, smooth(0.15, 0.5, p)),
     );
     look.set(lerp(0, 1, smooth(0.5, 0.9, p)), m ? TUNE.lookY - 0.7 : TUNE.lookY, 0);
     camera.lookAt(look);
@@ -566,14 +579,14 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
     const toCentre = smooth(0.14, 0.48, p);
     const away = Math.pow(smooth(0.52, 0.88, p), 2.2);
     const cruise = m ? { x: 0.05 * hw, y: -0.52 * hh, z: 0 } : { x: TUNE.jetX * hw, y: TUNE.jetY, z: 0 };
-    const centre = m ? { x: 0, y: -0.15 * hh, z: 1 } : { x: 0.18 * hw, y: TUNE.jetY + 0.1, z: 1.2 };
+    const centre = m ? { x: 0, y: -0.15 * hh, z: 0.6 } : { x: 0.12 * hw, y: TUNE.jetY + 0.1, z: 0.4 };
     const far = { x: 30, y: 7, z: -80 };
     jet.position.set(
       lerp(lerp(cruise.x, centre.x, toCentre), far.x, away),
       lerp(lerp(cruise.y, centre.y, toCentre), far.y, away) + bob,
       lerp(lerp(cruise.z, centre.z, toCentre), far.z, away),
     );
-    jet.scale.setScalar(fit * lerp(1, 1.12, toCentre));
+    jet.scale.setScalar(fit);
     jet.rotation.set(
       0.06 + Math.sin(t * 0.7) * 0.03 * (opts.reduced ? 0 : 1),
       lerp(TUNE.yaw, TUNE.yaw + 0.22, toCentre) + away * 0.5,
@@ -587,7 +600,7 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
     burner.scale.set(1, 1 + smooth(0.2, 0.6, p) * 1.2, 1);
 
     // Vapor cone
-    let amt = p < 0.5 ? smooth(0.3, 0.49, p) : Math.max(0, 1 - boomAge / 0.45);
+    let amt = TUNE.cone >= 0 ? TUNE.cone : p < 0.5 ? smooth(0.3, 0.49, p) : Math.max(0, 1 - boomAge / 0.45);
     if (!Number.isFinite(amt)) amt = 0;
     coneUniforms.uAmt.value = amt;
     coneUniforms.uTime.value = t;
@@ -671,7 +684,7 @@ function makeCloudTexture() {
   c.width = c.height = size;
   const ctx = c.getContext("2d")!;
   const r = rng(42);
-  const puffs = Array.from({ length: 22 }, () => {
+  const puffs = Array.from({ length: 34 }, () => {
     const x = size * (0.2 + r() * 0.6);
     const base = size * 0.66;
     const spread = 1 - Math.abs(x / size - 0.5) * 1.6; // taller in the middle
@@ -682,9 +695,9 @@ function makeCloudTexture() {
   for (const { x, y, rad } of puffs) {
     const g = ctx.createRadialGradient(x + rad * 0.3, y - rad * 0.45, rad * 0.05, x, y, rad);
     g.addColorStop(0, "rgba(255,255,255,1)");
-    g.addColorStop(0.5, "rgba(214,214,214,1)");
-    g.addColorStop(0.82, "rgba(150,150,150,0.85)");
-    g.addColorStop(1, "rgba(120,120,120,0)");
+    g.addColorStop(0.55, "rgba(232,232,232,0.95)");
+    g.addColorStop(0.85, "rgba(200,200,200,0.55)");
+    g.addColorStop(1, "rgba(190,190,190,0)");
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(x, y, rad, 0, Math.PI * 2);
