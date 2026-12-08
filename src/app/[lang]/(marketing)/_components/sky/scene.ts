@@ -577,7 +577,7 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
     const bob = opts.reduced ? 0 : Math.sin(t * 0.9) * 0.05;
     const toCentre = smooth(0.14, 0.48, p);
     const away = Math.pow(smooth(0.52, 0.88, p), 2.2);
-    const cruise = m ? { x: 0.05 * hw, y: -0.52 * hh, z: 0 } : { x: TUNE.jetX * hw, y: TUNE.jetY, z: 0 };
+    const cruise = m ? { x: 0.08 * hw, y: -0.74 * hh, z: 0 } : { x: TUNE.jetX * hw, y: TUNE.jetY, z: 0 };
     const centre = m ? { x: 0, y: -0.15 * hh, z: 0.6 } : { x: 0.12 * hw, y: TUNE.jetY + 0.1, z: 0.4 };
     const far = { x: 30, y: 7, z: -80 };
     jet.position.set(
