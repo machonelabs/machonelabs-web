@@ -3261,6 +3261,13 @@ svg.footer-word text {
     linear-gradient(90deg, color-mix(in srgb, var(--bg) 55%, transparent) 0%, color-mix(in srgb, var(--bg) 18%, transparent) 40%, transparent 58%),
     linear-gradient(180deg, transparent 78%, var(--bg) 100%);
 }
+.sky-scrim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(70% 60% at 18% 78%, color-mix(in srgb, var(--bg) 82%, transparent) 0%, color-mix(in srgb, var(--bg) 40%, transparent) 45%, transparent 75%);
+  opacity: clamp(0, calc((var(--p) - 0.56) * 5), 1);
+}
 .sky-copy {
   position: relative;
   display: flex;
@@ -3354,6 +3361,9 @@ svg.footer-word text {
 @media (max-width: 760px) {
   .sky-hero {
     height: 240vh;
+  }
+  .sky-scrim::after {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 80%, transparent) 0%, color-mix(in srgb, var(--bg) 35%, transparent) 50%, transparent 70%);
   }
   .sky-stage {
     align-items: flex-start;
