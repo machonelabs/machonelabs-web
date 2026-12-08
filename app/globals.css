@@ -2937,3 +2937,24 @@ body {
     padding: 24px 0;
   }
 }
+
+/* Footer wordmark as SVG: scales to the exact width, never clips */
+svg.footer-word {
+  display: block;
+  width: min(100% - 24px, 1400px);
+  height: auto;
+  margin: 8px auto 0;
+  padding: 0;
+  font-size: initial;
+  overflow: visible;
+  -webkit-text-stroke: 0;
+}
+svg.footer-word text {
+  font-family: var(--sans);
+  font-size: 150px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  fill: var(--soft);
+  stroke: var(--line-2);
+  stroke-width: 1.5;
+}

@@ -335,9 +335,11 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           </span>
           <span className="mono">YUL · 45.47°N 73.74°W</span>
         </div>
-        <div className="footer-word" aria-hidden="true">
-          MACH ONE LABS
-        </div>
+        <svg className="footer-word" viewBox="0 0 1200 150" aria-hidden="true" focusable="false">
+          <text x="600" y="128" textAnchor="middle" textLength="1180" lengthAdjust="spacingAndGlyphs">
+            MACH ONE LABS
+          </text>
+        </svg>
       </footer>
     </>
   );
