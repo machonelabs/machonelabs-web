@@ -38,7 +38,7 @@ function Icon({ name }: { name: SocialName }) {
   }
 }
 
-export function Socials() {
+export function Socials({ label }: { label: string }) {
   return (
     <ul className="socials">
       {site.socials.map((s) => (
@@ -48,7 +48,7 @@ export function Socials() {
             href={s.href}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`${site.name} on ${s.name}`}
+            aria-label={`${label} ${s.name}`}
           >
             <Icon name={s.name} />
           </a>

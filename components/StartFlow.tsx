@@ -2,95 +2,20 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { site } from "@/lib/site";
+import type { Dict } from "@/lib/i18n";
 
 type Key = "type" | "need" | "goal" | "budget" | "timing";
-type Option = { id: string; label: string; sub?: string };
-type Step = { key: Key; multi: boolean; q: string; hint: string; opts: Option[] };
-
-const STEPS: Step[] = [
-  {
-    key: "type",
-    multi: false,
-    q: "First, who are we talking to?",
-    hint: "Pick the one that fits best.",
-    opts: [
-      { id: "business", label: "A small business", sub: "Shop, restaurant, clinic, studio, trades…" },
-      { id: "startup", label: "A startup or founder", sub: "You have a product idea to launch" },
-      { id: "creator", label: "A creator", sub: "YouTube, Instagram, courses, community" },
-      { id: "other", label: "Something else", sub: "Agency, non-profit, internal team…" },
-    ],
-  },
-  {
-    key: "need",
-    multi: true,
-    q: "What would you like us to build?",
-    hint: "Choose as many as you like.",
-    opts: [
-      { id: "website", label: "A website", sub: "New site or a redesign" },
-      { id: "app", label: "A web or mobile app", sub: "Booking, ordering, portal, custom tool" },
-      { id: "saas", label: "A SaaS product", sub: "Software you sell by subscription" },
-      { id: "agent", label: "AI agents", sub: "Agentic workflows that handle tasks" },
-      { id: "automation", label: "Automation", sub: "Connect your apps, cut manual work" },
-      { id: "unsure", label: "Not sure yet", sub: "Help me figure it out" },
-    ],
-  },
-  {
-    key: "goal",
-    multi: true,
-    q: "What would make this a win for you?",
-    hint: "Choose as many as you like.",
-    opts: [
-      { id: "customers", label: "More customers", sub: "Get found and turn visitors into buyers" },
-      { id: "time", label: "Hours back every week", sub: "Less busywork, fewer mistakes" },
-      { id: "sell", label: "Sell or book online", sub: "Payments, orders, appointments" },
-      { id: "launch", label: "Launch my idea", sub: "Get a first version in front of people" },
-    ],
-  },
-  {
-    key: "budget",
-    multi: false,
-    q: "Do you have a budget in mind?",
-    hint: "A rough range helps us suggest the right plan. No pressure.",
-    opts: [
-      { id: "lt2k", label: "Under $2,000" },
-      { id: "2to5", label: "$2,000 – $5,000" },
-      { id: "5to15", label: "$5,000 – $15,000" },
-      { id: "15plus", label: "$15,000 +" },
-      { id: "unsure", label: "Not sure yet" },
-    ],
-  },
-  {
-    key: "timing",
-    multi: false,
-    q: "When would you like to get started?",
-    hint: "So we can plan around you.",
-    opts: [
-      { id: "now", label: "Right away", sub: "This month" },
-      { id: "soon", label: "Soon", sub: "In the next 1–3 months" },
-      { id: "exploring", label: "Just exploring", sub: "Seeing what's possible" },
-    ],
-  },
-];
-
-const IDEAS: Record<string, { title: string; text: string }> = {
-  website: { title: "A website that sells", text: "Fast, mobile-first, built to turn visitors into enquiries and bookings." },
-  app: { title: "An app built around your day", text: "Booking, ordering or a client portal shaped around how you actually work." },
-  saas: { title: "Your SaaS, version one", text: "A focused first release with sign-ups and payments, ready for real users." },
-  agent: { title: "AI agents for the busywork", text: "Agents that handle multi-step tasks, with you approving the important steps." },
-  automation: { title: "Apps that work together", text: "Automations that move data between your tools so nobody copies and pastes." },
-  unsure: { title: "A free 20-minute strategy call", text: "We map your goals and find the one thing that will make the biggest difference." },
-};
 
 type Answers = Record<Key, string[]>;
 const EMPTY: Answers = { type: [], need: [], goal: [], budget: [], timing: [] };
-const TOTAL = STEPS.length + 1; // + contact step
 
-function labels(key: Key, ids: string[]) {
-  const s = STEPS.find((x) => x.key === key);
-  return ids.map((id) => s?.opts.find((o) => o.id === id)?.label ?? id).join(", ") || "-";
-}
-
-export function StartFlow() {
+export function StartFlow({ t }: { t: Dict["start"] }) {
+  const STEPS = t.steps as { key: Key; multi: boolean; q: string; hint: string; opts: { id: string; label: string; sub?: string }[] }[];
+  const TOTAL = STEPS.length + 1;
+  const labels = (key: Key, ids: string[]) => {
+    const st = STEPS.find((x) => x.key === key);
+    return ids.map((id) => st?.opts.find((o) => o.id === id)?.label ?? id).join(", ") || "-";
+  };
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState<1 | -1>(1);
   const [a, setA] = useState<Answers>(EMPTY);
@@ -149,21 +74,22 @@ export function StartFlow() {
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const m = t.mail;
     const body = [
-      `Name: ${name}`,
-      `Email: ${email}`,
-      `Business / website: ${company || "-"}`,
+      `${m.name}: ${name}`,
+      `${m.email}: ${email}`,
+      `${m.company}: ${company || "-"}`,
       "",
-      `Who: ${labels("type", a.type)}`,
-      `Wants: ${labels("need", a.need)}`,
-      `Goals: ${labels("goal", a.goal)}`,
-      `Budget: ${labels("budget", a.budget)}`,
-      `Timing: ${labels("timing", a.timing)}`,
+      `${m.who}: ${labels("type", a.type)}`,
+      `${m.wants}: ${labels("need", a.need)}`,
+      `${m.goals}: ${labels("goal", a.goal)}`,
+      `${m.budget}: ${labels("budget", a.budget)}`,
+      `${m.timing}: ${labels("timing", a.timing)}`,
       "",
-      `Notes: ${notes || "-"}`,
+      `${m.notes}: ${notes || "-"}`,
     ].join("\n");
     window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(
-      `New project: ${name || "machonelabs.com"}`
+      `${m.subject}: ${name || "machonelabs.com"}`
     )}&body=${encodeURIComponent(body)}`;
     go(1);
   }
@@ -211,19 +137,20 @@ export function StartFlow() {
             <div className="start-nav">
               {step > 0 ? (
                 <button type="button" className="btn btn-line" onClick={() => go(-1)}>
-                  ← Back
+                  {t.back}
                 </button>
               ) : (
                 <span />
               )}
               {current.multi && (
                 <button type="button" className="btn btn-dark btn-lg" disabled={!canNext} onClick={() => go(1)}>
-                  Continue <span aria-hidden="true">→</span>
+                  {t.next} <span aria-hidden="true">→</span>
                 </button>
               )}
             </div>
             <p className="start-tip">
-              Tip: press <kbd>1</kbd>–<kbd>{current.opts.length}</kbd> to choose{current.multi ? ", Enter to continue" : ""}.
+              {t.tipA} <kbd>1</kbd>–<kbd>{current.opts.length}</kbd> {t.tipB}
+              {current.multi ? t.tipEnter : ""}.
             </p>
           </section>
         )}
@@ -234,17 +161,17 @@ export function StartFlow() {
               {TOTAL} <span>/ {TOTAL}</span>
             </p>
             <h1 id="q-contact" className="start-q">
-              Where should we send your plan?
+              {t.contactQ}
             </h1>
-            <p className="start-hint">A real person replies within one business day. No spam, ever.</p>
+            <p className="start-hint">{t.contactHint}</p>
             <form className="start-form" onSubmit={submit}>
               <div className="start-fields">
                 <label>
-                  Your name
+                  {t.name}
                   <input required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
                 </label>
                 <label>
-                  Email
+                  {t.email}
                   <input
                     required
                     type="email"
@@ -255,19 +182,19 @@ export function StartFlow() {
                 </label>
               </div>
               <label>
-                Business name or website <span className="opt">(optional)</span>
+                {t.company} <span className="opt">{t.optional}</span>
                 <input autoComplete="organization" value={company} onChange={(e) => setCompany(e.target.value)} />
               </label>
               <label>
-                Anything else we should know? <span className="opt">(optional)</span>
+                {t.notes} <span className="opt">{t.optional}</span>
                 <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
               </label>
               <div className="start-nav">
                 <button type="button" className="btn btn-line" onClick={() => go(-1)}>
-                  ← Back
+                  {t.back}
                 </button>
                 <button type="submit" className="btn btn-dark btn-lg">
-                  Get my plan <span aria-hidden="true">→</span>
+                  {t.submit} <span aria-hidden="true">→</span>
                 </button>
               </div>
             </form>
@@ -276,32 +203,32 @@ export function StartFlow() {
 
         {isDone && (
           <section key="done" className="start-card start-done dir-1" aria-labelledby="q-done">
-            <p className="start-badge">✓ Plan ready</p>
+            <p className="start-badge">{t.badge}</p>
             <h1 id="q-done" className="start-q">
-              {first ? `Thanks ${first}, here's` : "Here's"} where we&apos;d start.
+              {t.doneTitle(first)}
             </h1>
             <p className="start-hint">
-              Your email app opened with your answers. Hit send and we&apos;ll reply within one business day.
+              {t.doneHint}
             </p>
             <ul className="start-ideas">
               {needs.map((n, i) => (
                 <li key={n} style={{ animationDelay: `${i * 90}ms` }}>
                   <span className="dot" aria-hidden="true" />
                   <div>
-                    <b>{IDEAS[n].title}</b>
-                    <p>{IDEAS[n].text}</p>
+                    <b>{t.ideas[n].title}</b>
+                    <p>{t.ideas[n].text}</p>
                   </div>
                 </li>
               ))}
             </ul>
             <div className="start-next">
-              <p>Want to move faster? Book a free 20-minute call and we&apos;ll walk you through it.</p>
+              <p>{t.nextText}</p>
               <div className="row-wrap">
                 <a href={site.bookingUrl} className="btn btn-dark btn-lg">
-                  Book a free call
+                  {t.book}
                 </a>
                 <a href={`mailto:${site.email}`} className="btn btn-line btn-lg">
-                  Email didn&apos;t open? Write to {site.email}
+                  {t.fallback} {site.email}
                 </a>
               </div>
             </div>

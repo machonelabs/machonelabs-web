@@ -1,17 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { Dict } from "@/lib/i18n";
 
-const STEPS = [
-  { at: 0.06, tag: "01 · Design", title: "Design", text: "A free call, a clear written plan and real designs you can click through before any code is written." },
-  { at: 0.36, tag: "02 · Build", title: "Build", text: "Front end, back end, cloud and AI, all in-house. You get a live preview link and a demo every week." },
-  { at: 0.64, tag: "03 · Test", title: "Test", text: "Real devices, real use cases, speed and security checks. Launch day should feel boring." },
-  { at: 0.92, tag: "04 · Ship", title: "Ship", text: "We launch, hand you the keys and keep improving it with you. You own all of it." },
-];
+const AT = [0.06, 0.36, 0.64, 0.92];
 
 const PATH = "M20 250 C 160 250, 200 110, 330 130 S 520 270, 640 180 S 820 40, 980 50";
 
-export function FlightPath() {
+export function FlightPath({ t }: { t: Dict["process"] }) {
+  const STEPS = t.steps.map((s, i) => ({ ...s, at: AT[i] }));
   const sectionRef = useRef<HTMLElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const planeRef = useRef<SVGGElement>(null);
@@ -24,8 +21,8 @@ export function FlightPath() {
     const plane = planeRef.current;
     if (!section || !path || !plane) return;
     const total = path.getTotalLength();
-    setPts(STEPS.map((s) => {
-      const q = path.getPointAtLength(total * s.at);
+    setPts(AT.map((at) => {
+      const q = path.getPointAtLength(total * at);
       return { x: q.x, y: q.y };
     }));
     let raf = 0;
@@ -64,14 +61,12 @@ export function FlightPath() {
       <div className="flight-sticky">
         <div className="wrap flight-head">
           <div>
-            <span className="eyebrow">How we work</span>
+            <span className="eyebrow">{t.eyebrow}</span>
             <h2 id="process-title" className="h2">
-              From idea to launch in <span className="accent">weeks, not months.</span>
+              {t.h} <span className="accent">{t.hAccent}</span>
             </h2>
           </div>
-          <p className="muted narrow">
-            One small team from first sketch to launch, so you always talk to the people building your project.
-          </p>
+          <p className="muted narrow">{t.sub}</p>
         </div>
         <div className="wrap flight-map">
           <svg viewBox="0 0 1000 300" className="flight-svg" aria-hidden="true">

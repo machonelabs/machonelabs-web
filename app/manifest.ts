@@ -4,12 +4,12 @@ import { site } from "@/lib/site";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: site.name,
-    short_name: "Mach One Labs",
+    short_name: site.name,
     description: site.description,
-    start_url: "/",
+    start_url: "/en",
     display: "standalone",
     background_color: "#FBFBF9",
-    theme_color: "#000000",
+    theme_color: "#FBFBF9",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png" },

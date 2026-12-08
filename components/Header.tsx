@@ -1,21 +1,23 @@
+import Link from "next/link";
 import { LogoMark } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import type { Dict, Lang } from "@/lib/i18n";
 
-const links = [
-  { href: "/#services", label: "Services" },
-  { href: "/#process", label: "Process" },
-  { href: "/#why", label: "Why us" },
-  { href: "/#faq", label: "FAQ" },
-];
-
-export function Header() {
+export function Header({ t, lang }: { t: Dict; lang: Lang }) {
+  const other: Lang = lang === "en" ? "fr" : "en";
+  const links = [
+    { href: `/${lang}#services`, label: t.nav.services },
+    { href: `/${lang}#process`, label: t.nav.process },
+    { href: `/${lang}#why`, label: t.nav.why },
+    { href: `/${lang}#faq`, label: t.nav.faq },
+  ];
   return (
     <header className="site-header">
       <div className="header-bar">
-        <a href="/#top" className="brand" aria-label="Mach One Labs home">
+        <Link href={`/${lang}`} className="brand" aria-label={t.nav.home}>
           <LogoMark />
           <span>Mach One Labs</span>
-        </a>
+        </Link>
         <nav aria-label="Main" className="nav-desktop">
           {links.map((l) => (
             <a key={l.href} href={l.href}>
@@ -26,14 +28,18 @@ export function Header() {
         <div className="header-right">
           <span className="status">
             <i aria-hidden="true" />
-            Taking new projects
+            {t.nav.status}
           </span>
-          <ThemeToggle />
-          <a href="/start" className="btn btn-dark btn-sm header-cta">
-            Start a project
-          </a>
+          <Link href={`/${other}`} className="lang-switch" hrefLang={other} aria-label={t.nav.lang}>
+            <span className={lang === "en" ? "on" : ""}>EN</span>
+            <span className={lang === "fr" ? "on" : ""}>FR</span>
+          </Link>
+          <ThemeToggle label={t.nav.theme} />
+          <Link href={`/${lang}/start`} className="btn btn-dark btn-sm header-cta">
+            {t.nav.cta}
+          </Link>
           <details className="nav-mobile">
-            <summary aria-label="Open menu">
+            <summary aria-label={t.nav.menu}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                 <path d="M4 7h16M4 12h16M4 17h16" />
               </svg>
@@ -44,9 +50,12 @@ export function Header() {
                   {l.label}
                 </a>
               ))}
-              <a href="/start" className="btn btn-dark">
-                Start a project
-              </a>
+              <Link href={`/${other}`} hrefLang={other}>
+                {t.nav.lang}
+              </Link>
+              <Link href={`/${lang}/start`} className="btn btn-dark">
+                {t.nav.cta}
+              </Link>
             </nav>
           </details>
         </div>

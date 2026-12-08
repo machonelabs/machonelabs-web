@@ -1,29 +1,30 @@
 import { Spotlight } from "@/components/Spotlight";
+import type { Dict } from "@/lib/i18n";
 
 /** "What we build" as live mini-demos. Pure CSS animation, no JS beyond the spotlight. */
-export function Bento() {
+export function Bento({ t }: { t: Dict["services"] }) {
   return (
     <Spotlight className="bento">
       {/* Website */}
       <article className="card card-web">
         <header className="card-head">
-          <span className="eyebrow">Websites</span>
-          <h3>Websites that bring in customers, not just visitors.</h3>
+          <span className="eyebrow">{t.web.eyebrow}</span>
+          <h3>{t.web.title}</h3>
         </header>
         <div className="demo-browser" aria-hidden="true">
           <div className="browser-bar">
             <i />
             <i />
             <i />
-            <span>yourbusiness.com</span>
+            <span>{t.web.url}</span>
           </div>
           <div className="browser-body">
             <div className="sk sk-title" />
             <div className="sk sk-line" />
             <div className="sk sk-line short" />
-            <div className="browser-cta">Book now</div>
+            <div className="browser-cta">{t.web.cta}</div>
             <div className="cursor" />
-            <div className="toast">New booking received</div>
+            <div className="toast">{t.web.toast}</div>
           </div>
         </div>
       </article>
@@ -31,8 +32,8 @@ export function Bento() {
       {/* Apps */}
       <article className="card card-app">
         <header className="card-head">
-          <span className="eyebrow">Web and mobile apps</span>
-          <h3>Apps your customers actually enjoy using.</h3>
+          <span className="eyebrow">{t.app.eyebrow}</span>
+          <h3>{t.app.title}</h3>
         </header>
         <div className="demo-phone" aria-hidden="true">
           <div className="phone-notch" />
@@ -49,49 +50,27 @@ export function Bento() {
             </span>
           </div>
           <div className="phone-head">
-            <small>Thursday</small>
-            <b>Today&apos;s bookings</b>
+            <small>{t.app.day}</small>
+            <b>{t.app.heading}</b>
           </div>
           <div className="phone-days">
-            <span>Mon</span>
-            <span>Tue</span>
-            <span>Wed</span>
-            <span className="on">Thu</span>
-            <span>Fri</span>
+            {t.app.days.map((d, i) => (
+              <span key={d} className={i === 3 ? "on" : ""}>
+                {d}
+              </span>
+            ))}
           </div>
-          <div className="phone-row r1">
-            <i className="av a1">S</i>
-            <div>
-              <b>Sarah · Haircut</b>
-              <small>45 min</small>
+          {t.app.rows.map(([title, sub], i) => (
+            <div key={title} className={`phone-row r${i + 1}${i === 3 ? " accent" : ""}`}>
+              <i className={`av a${i + 1}`}>{i === 3 ? "+" : title.charAt(0)}</i>
+              <div>
+                <b>{title}</b>
+                <small>{sub}</small>
+              </div>
+              <span>{["10:00", "11:30", "14:00", "16:15"][i]}</span>
             </div>
-            <span>10:00</span>
-          </div>
-          <div className="phone-row r2">
-            <i className="av a2">M</i>
-            <div>
-              <b>Marc · Colour</b>
-              <small>1 h 30</small>
-            </div>
-            <span>11:30</span>
-          </div>
-          <div className="phone-row r3">
-            <i className="av a3">L</i>
-            <div>
-              <b>Léa · Consult</b>
-              <small>20 min</small>
-            </div>
-            <span>14:00</span>
-          </div>
-          <div className="phone-row r4 accent">
-            <i className="av a4">+</i>
-            <div>
-              <b>New booking</b>
-              <small>Just now · paid online</small>
-            </div>
-            <span>16:15</span>
-          </div>
-          <div className="phone-btn">Book an appointment</div>
+          ))}
+          <div className="phone-btn">{t.app.button}</div>
           <div className="phone-home" />
         </div>
       </article>
@@ -99,11 +78,11 @@ export function Bento() {
       {/* AI agent */}
       <article className="card card-ai">
         <header className="card-head">
-          <span className="eyebrow">AI agents</span>
-          <h3>AI agents that handle the busywork.</h3>
+          <span className="eyebrow">{t.ai.eyebrow}</span>
+          <h3>{t.ai.title}</h3>
         </header>
         <div className="demo-chat" aria-hidden="true">
-          <div className="bubble me">Can you move my 3pm and tell the client?</div>
+          <div className="bubble me">{t.ai.ask}</div>
           <div className="chat-slot">
             <div className="bubble agent typing">
               <i />
@@ -111,11 +90,11 @@ export function Bento() {
               <i />
             </div>
             <div className="chat-reply">
-              <div className="bubble agent reply">Done. Moved to 4:30, calendar updated, client emailed.</div>
+              <div className="bubble agent reply">{t.ai.reply}</div>
               <div className="agent-steps">
-                <span>✓ Calendar</span>
-                <span>✓ Email</span>
-                <span>✓ CRM</span>
+                {t.ai.steps.map((s) => (
+                  <span key={s}>{s}</span>
+                ))}
               </div>
             </div>
           </div>
@@ -125,8 +104,8 @@ export function Bento() {
       {/* SaaS */}
       <article className="card card-saas">
         <header className="card-head">
-          <span className="eyebrow">SaaS products</span>
-          <h3>Your idea, turned into a product people pay for.</h3>
+          <span className="eyebrow">{t.saas.eyebrow}</span>
+          <h3>{t.saas.title}</h3>
         </header>
         <div className="demo-dash" aria-hidden="true">
           <svg viewBox="0 0 300 110" preserveAspectRatio="none" className="dash-line">
@@ -143,8 +122,8 @@ export function Bento() {
       {/* Automation */}
       <article className="card card-auto">
         <header className="card-head">
-          <span className="eyebrow">Automation</span>
-          <h3>Your tools, finally working together.</h3>
+          <span className="eyebrow">{t.auto.eyebrow}</span>
+          <h3>{t.auto.title}</h3>
         </header>
         <div className="demo-flow" aria-hidden="true">
           <svg viewBox="0 0 300 120" className="flow-svg">
@@ -155,21 +134,21 @@ export function Bento() {
             <path d="M40 60 C 90 60, 100 25, 150 25" className="pulse" />
             <path d="M150 95 C 200 95, 210 60, 260 60" className="pulse p2" />
           </svg>
-          <span className="node n1">Form</span>
-          <span className="node n2">Sheets</span>
-          <span className="node n3">Email</span>
-          <span className="node n4">Slack</span>
+          <span className="node n1">{t.auto.nodes[0]}</span>
+          <span className="node n2">{t.auto.nodes[1]}</span>
+          <span className="node n3">{t.auto.nodes[2]}</span>
+          <span className="node n4">{t.auto.nodes[3]}</span>
         </div>
       </article>
 
       {/* More */}
       <article className="card card-more">
         <header className="card-head">
-          <span className="eyebrow">And more</span>
-          <h3>If it runs on code, we can build it.</h3>
+          <span className="eyebrow">{t.other.eyebrow}</span>
+          <h3>{t.other.title}</h3>
         </header>
         <ul className="chips">
-          {["Cloud", "Integrations", "Dashboards", "E-commerce", "APIs", "Maintenance", "Consulting", "Migrations"].map((c) => (
+          {t.other.chips.map((c) => (
             <li key={c}>{c}</li>
           ))}
         </ul>
