@@ -1,76 +1,102 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { site } from "@/lib/site";
 import type { Dict } from "@/lib/i18n";
 
-type Key = "type" | "need" | "goal" | "budget" | "timing";
+type T = Dict["start"];
+type Step = "intro" | "name" | "type" | "week" | "wand" | "reco" | "time" | "budget" | "contact" | "done";
+const FLOW: Step[] = ["intro", "name", "type", "week", "wand", "reco", "time", "budget", "contact", "done"];
+const SOLUTIONS = ["website", "app", "automation", "agent", "saas"] as const;
+type Sol = (typeof SOLUTIONS)[number];
 
-type Answers = Record<Key, string[]>;
-const EMPTY: Answers = { type: [], need: [], goal: [], budget: [], timing: [] };
+/** Turn what they told us into a suggested plan. */
+function recommend(type: string, week: string[], wand: string): Sol[] {
+  const score: Record<Sol, number> = { website: 0, app: 0, automation: 0, agent: 0, saas: 0 };
+  const add = (s: Sol, n = 1) => (score[s] += n);
+  ({ business: () => add("website"), services: () => add("website"), startup: () => (add("saas"), add("app")), creator: () => (add("website"), add("agent")) } as Record<string, () => void>)[type]?.();
+  for (const w of week) {
+    if (w === "admin" || w === "followups") (add("automation", 2), add("agent", 2));
+    if (w === "apps") add("automation", 2);
+    if (w === "content") (add("agent", 2), add("automation"));
+    if (w === "leads") add("website", 2);
+    if (w === "smooth") (add("website"), add("app"));
+  }
+  ({ customers: () => add("website", 3), time: () => (add("automation", 3), add("agent", 2)), sell: () => (add("app", 3), add("website", 2)), launch: () => (add("saas", 3), add("app", 2)) } as Record<string, () => void>)[wand]?.();
+  const ranked = [...SOLUTIONS].sort((a, b) => score[b] - score[a]).filter((s) => score[s] > 0);
+  return ranked.slice(0, 2).length ? ranked.slice(0, 2) : ["website"];
+}
 
-export function StartFlow({ t }: { t: Dict["start"] }) {
-  const STEPS = t.steps as { key: Key; multi: boolean; q: string; hint: string; opts: { id: string; label: string; sub?: string }[] }[];
-  const TOTAL = STEPS.length + 1;
-  const labels = (key: Key, ids: string[]) => {
-    const st = STEPS.find((x) => x.key === key);
-    return ids.map((id) => st?.opts.find((o) => o.id === id)?.label ?? id).join(", ") || "-";
-  };
-  const [step, setStep] = useState(0);
+export function StartFlow({ t }: { t: T }) {
+  const [i, setI] = useState(0);
   const [dir, setDir] = useState<1 | -1>(1);
-  const [a, setA] = useState<Answers>(EMPTY);
   const [name, setName] = useState("");
+  const [type, setType] = useState("");
+  const [week, setWeek] = useState<string[]>([]);
+  const [wand, setWand] = useState("");
+  const [plan, setPlan] = useState<Sol[]>([]);
+  const [time, setTime] = useState("");
+  const [budget, setBudget] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
   const [notes, setNotes] = useState("");
+  const nameRef = useRef<HTMLInputElement>(null);
 
-  const isContact = step === STEPS.length;
-  const isDone = step > STEPS.length;
-  const current = step < STEPS.length ? STEPS[step] : null;
-  const selected = current ? a[current.key] : [];
-  const canNext = current ? selected.length > 0 : false;
-  const progress = isDone ? 100 : Math.round((step / TOTAL) * 100);
+  const step = FLOW[i];
+  const first = name.trim().split(/\s+/)[0] || "";
+  const hi = (s: string) => s.replace("{name}", first || "").replace(/\s+,/g, ",").replace(/,\s*\./, ".");
 
   const go = useCallback((d: 1 | -1) => {
     setDir(d);
-    setStep((s) => Math.max(0, s + d));
+    setI((n) => Math.min(FLOW.length - 1, Math.max(0, n + d)));
   }, []);
 
-  const pick = useCallback(
-    (id: string) => {
-      if (!current) return;
-      setA((prev) => {
-        const list = prev[current.key];
-        const next = current.multi ? (list.includes(id) ? list.filter((v) => v !== id) : [...list, id]) : [id];
-        return { ...prev, [current.key]: next };
-      });
-      if (!current.multi) {
-        window.setTimeout(() => go(1), 260);
-      }
-    },
-    [current, go]
-  );
+  // Build the suggested plan the moment they reach it.
+  useEffect(() => {
+    if (step === "reco" && plan.length === 0) setPlan(recommend(type, week, wand));
+  }, [step, plan.length, type, week, wand]);
+
+  useEffect(() => {
+    if (step === "name") nameRef.current?.focus();
+  }, [step]);
+
+  const single = (setter: (v: string) => void) => (v: string) => {
+    setter(v);
+    window.setTimeout(() => go(1), 280);
+  };
+  const toggle = (list: string[], setter: (v: string[]) => void, v: string) =>
+    setter(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+
+  const canNext = useMemo(() => {
+    switch (step) {
+      case "name":
+        return first.length > 0;
+      case "week":
+        return week.length > 0;
+      case "reco":
+        return plan.length > 0;
+      default:
+        return true;
+    }
+  }, [step, first, week, plan]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Enter") return;
       const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
-      if (!current) return;
-      const n = Number(e.key);
-      if (n >= 1 && n <= current.opts.length) {
-        e.preventDefault();
-        pick(current.opts[n - 1].id);
-      } else if (e.key === "Enter" && canNext) {
+      if (tag === "TEXTAREA" || tag === "BUTTON" || tag === "A") return;
+      if (step === "contact") return;
+      if (["intro", "name", "week", "reco"].includes(step) && canNext) {
         e.preventDefault();
         go(1);
-      } else if (e.key === "Backspace" && step > 0) {
-        e.preventDefault();
-        go(-1);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [current, canNext, step, pick, go]);
+  }, [step, canNext, go]);
+
+  const label = (list: { id: string; label: string }[], ids: string[] | string) =>
+    (Array.isArray(ids) ? ids : [ids]).map((id) => list.find((o) => o.id === id)?.label ?? id).join(", ") || "-";
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -80,160 +106,252 @@ export function StartFlow({ t }: { t: Dict["start"] }) {
       `${m.email}: ${email}`,
       `${m.company}: ${company || "-"}`,
       "",
-      `${m.who}: ${labels("type", a.type)}`,
-      `${m.wants}: ${labels("need", a.need)}`,
-      `${m.goals}: ${labels("goal", a.goal)}`,
-      `${m.budget}: ${labels("budget", a.budget)}`,
-      `${m.timing}: ${labels("timing", a.timing)}`,
+      `${m.who}: ${label(t.types, type)}`,
+      `${m.week}: ${label(t.weeks, week)}`,
+      `${m.wand}: ${label(t.wands, wand)}`,
+      `${m.plan}: ${plan.map((p) => t.solutions[p].title).join(", ")}`,
+      `${m.timing}: ${label(t.times, time)}`,
+      `${m.budget}: ${label(t.budgets, budget)}`,
       "",
       `${m.notes}: ${notes || "-"}`,
     ].join("\n");
-    window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(
-      `${m.subject}: ${name || "machonelabs.com"}`
-    )}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(`${m.subject}: ${name}`)}&body=${encodeURIComponent(body)}`;
     go(1);
   }
 
-  const needs = a.need.length ? a.need : ["unsure"];
-  const first = name.trim().split(" ")[0];
+  const progress = Math.round((i / (FLOW.length - 1)) * 100);
+  const others = SOLUTIONS.filter((s) => !plan.includes(s));
+
+  const Options = ({
+    opts,
+    value,
+    onPick,
+    multi = false,
+  }: {
+    opts: { id: string; label: string; sub?: string }[];
+    value: string | string[];
+    onPick: (id: string) => void;
+    multi?: boolean;
+  }) => (
+    <div className={`start-options ${opts.length > 4 ? "many" : ""} ${opts.every((o) => !o.sub) ? "compact" : ""}`}>
+      {opts.map((o) => {
+        const on = Array.isArray(value) ? value.includes(o.id) : value === o.id;
+        return (
+          <button key={o.id} type="button" className={`start-option ${on ? "is-on" : ""}`} aria-pressed={on} onClick={() => onPick(o.id)}>
+            <span>
+              <b>{o.label}</b>
+              {o.sub && <small>{o.sub}</small>}
+            </span>
+            <i aria-hidden="true">{multi ? "✓" : "→"}</i>
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const Nav = ({ next = false }: { next?: boolean }) => (
+    <div className="start-nav">
+      {i > 0 && step !== "done" ? (
+        <button type="button" className="btn btn-line" onClick={() => go(-1)}>
+          {t.back}
+        </button>
+      ) : (
+        <span />
+      )}
+      {next && (
+        <button type="button" className="btn btn-dark btn-lg" disabled={!canNext} onClick={() => go(1)}>
+          {t.next} <span aria-hidden="true">→</span>
+        </button>
+      )}
+    </div>
+  );
 
   return (
     <div className="start">
       <div className="start-progress" aria-hidden="true">
         <span style={{ width: `${progress}%` }} />
       </div>
-
       <div className="start-stage">
-        {current && (
-          <section key={current.key} className={`start-card dir-${dir}`} aria-labelledby={`q-${current.key}`}>
-            <p className="start-count">
-              {step + 1} <span>/ {TOTAL}</span>
-            </p>
-            <h1 id={`q-${current.key}`} className="start-q">
-              {current.q}
-            </h1>
-            <p className="start-hint">{current.hint}</p>
-            <div className={`start-options ${current.opts.length > 4 ? "many" : ""}`}>
-              {current.opts.map((o, i) => {
-                const on = selected.includes(o.id);
-                return (
-                  <button
-                    key={o.id}
-                    type="button"
-                    className={`start-option ${on ? "is-on" : ""}`}
-                    aria-pressed={on}
-                    onClick={() => pick(o.id)}
-                  >
-                    <kbd>{i + 1}</kbd>
-                    <span>
-                      <b>{o.label}</b>
-                      {o.sub && <small>{o.sub}</small>}
-                    </span>
-                    <i aria-hidden="true">✓</i>
-                  </button>
-                );
-              })}
-            </div>
-            <div className="start-nav">
-              {step > 0 ? (
-                <button type="button" className="btn btn-line" onClick={() => go(-1)}>
-                  {t.back}
+        <section key={step} className={`start-card dir-${dir}`} aria-live="polite">
+          {step === "intro" && (
+            <>
+              <p className="start-count">{t.intro.kicker}</p>
+              <h1 className="start-q">{t.intro.title}</h1>
+              <p className="start-hint">{t.intro.text}</p>
+              <div className="start-nav">
+                <button type="button" className="btn btn-dark btn-lg" onClick={() => go(1)}>
+                  {t.intro.button} <span aria-hidden="true">→</span>
                 </button>
-              ) : (
-                <span />
-              )}
-              {current.multi && (
-                <button type="button" className="btn btn-dark btn-lg" disabled={!canNext} onClick={() => go(1)}>
-                  {t.next} <span aria-hidden="true">→</span>
-                </button>
-              )}
-            </div>
-            <p className="start-tip">
-              {t.tipA} <kbd>1</kbd>–<kbd>{current.opts.length}</kbd> {t.tipB}
-              {current.multi ? t.tipEnter : ""}.
-            </p>
-          </section>
-        )}
+              </div>
+              <p className="start-tip">{t.intro.note}</p>
+            </>
+          )}
 
-        {isContact && (
-          <section key="contact" className={`start-card dir-${dir}`} aria-labelledby="q-contact">
-            <p className="start-count">
-              {TOTAL} <span>/ {TOTAL}</span>
-            </p>
-            <h1 id="q-contact" className="start-q">
-              {t.contactQ}
-            </h1>
-            <p className="start-hint">{t.contactHint}</p>
-            <form className="start-form" onSubmit={submit}>
-              <div className="start-fields">
-                <label>
-                  {t.name}
-                  <input required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
-                </label>
+          {step === "name" && (
+            <>
+              <h1 className="start-q">
+                <label htmlFor="start-name">{t.nameQ}</label>
+              </h1>
+              <input
+                id="start-name"
+                ref={nameRef}
+                className="start-big-input"
+                autoComplete="given-name"
+                placeholder={t.namePh}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+              <Nav next />
+              <p className="start-tip">{t.enter}</p>
+            </>
+          )}
+
+          {step === "type" && (
+            <>
+              <h1 className="start-q">{hi(t.typeQ)}</h1>
+              <p className="start-hint">{t.typeHint}</p>
+              <Options opts={t.types} value={type} onPick={single(setType)} />
+              <Nav />
+            </>
+          )}
+
+          {step === "week" && (
+            <>
+              <h1 className="start-q">{t.weekQ}</h1>
+              <p className="start-hint">{t.weekHint}</p>
+              <Options opts={t.weeks} value={week} onPick={(v) => toggle(week, setWeek, v)} multi />
+              <Nav next />
+            </>
+          )}
+
+          {step === "wand" && (
+            <>
+              <h1 className="start-q">{t.wandQ}</h1>
+              <p className="start-hint">{t.wandHint}</p>
+              <Options
+                opts={t.wands}
+                value={wand}
+                onPick={(v) => {
+                  if (v !== wand) setPlan([]);
+                  single(setWand)(v);
+                }}
+              />
+              <Nav />
+            </>
+          )}
+
+          {step === "reco" && (
+            <>
+              <p className="start-count">{t.recoKicker}</p>
+              <h1 className="start-q">{hi(t.recoQ)}</h1>
+              <p className="start-hint">{t.recoHint}</p>
+              <ul className="reco-list">
+                {plan.map((p, n) => (
+                  <li key={p} style={{ animationDelay: `${n * 90}ms` }}>
+                    <button type="button" className="reco is-on" aria-pressed="true" onClick={() => setPlan(plan.filter((x) => x !== p))}>
+                      <span className="reco-check" aria-hidden="true">
+                        ✓
+                      </span>
+                      <span>
+                        <b>{t.solutions[p].title}</b>
+                        <small>{t.solutions[p].text}</small>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {others.length > 0 && (
+                <>
+                  <p className="reco-add">{t.recoAdd}</p>
+                  <div className="reco-chips">
+                    {others.map((p) => (
+                      <button key={p} type="button" className="reco-chip" onClick={() => setPlan([...plan, p])}>
+                        + {t.solutions[p].title}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+              <Nav next />
+            </>
+          )}
+
+          {step === "time" && (
+            <>
+              <h1 className="start-q">{t.timeQ}</h1>
+              <Options opts={t.times} value={time} onPick={single(setTime)} />
+              <Nav />
+            </>
+          )}
+
+          {step === "budget" && (
+            <>
+              <h1 className="start-q">{t.budgetQ}</h1>
+              <p className="start-hint">{t.budgetHint}</p>
+              <Options opts={t.budgets} value={budget} onPick={single(setBudget)} />
+              <Nav />
+            </>
+          )}
+
+          {step === "contact" && (
+            <>
+              <h1 className="start-q">{hi(t.contactQ)}</h1>
+              <p className="start-hint">{t.contactHint}</p>
+              <form className="start-form" onSubmit={submit}>
                 <label>
                   {t.email}
-                  <input
-                    required
-                    type="email"
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
+                  <input required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
                 </label>
-              </div>
-              <label>
-                {t.company} <span className="opt">{t.optional}</span>
-                <input autoComplete="organization" value={company} onChange={(e) => setCompany(e.target.value)} />
-              </label>
-              <label>
-                {t.notes} <span className="opt">{t.optional}</span>
-                <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
-              </label>
-              <div className="start-nav">
-                <button type="button" className="btn btn-line" onClick={() => go(-1)}>
-                  {t.back}
-                </button>
-                <button type="submit" className="btn btn-dark btn-lg">
-                  {t.submit} <span aria-hidden="true">→</span>
-                </button>
-              </div>
-            </form>
-          </section>
-        )}
+                <label>
+                  {t.company} <span className="opt">{t.optional}</span>
+                  <input autoComplete="organization" value={company} onChange={(e) => setCompany(e.target.value)} />
+                </label>
+                <label>
+                  {t.notes} <span className="opt">{t.optional}</span>
+                  <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
+                </label>
+                <div className="start-nav">
+                  <button type="button" className="btn btn-line" onClick={() => go(-1)}>
+                    {t.back}
+                  </button>
+                  <button type="submit" className="btn btn-dark btn-lg">
+                    {t.submit} <span aria-hidden="true">→</span>
+                  </button>
+                </div>
+              </form>
+            </>
+          )}
 
-        {isDone && (
-          <section key="done" className="start-card start-done dir-1" aria-labelledby="q-done">
-            <p className="start-badge">{t.badge}</p>
-            <h1 id="q-done" className="start-q">
-              {first ? t.doneTitleNamed.replace("{name}", first) : t.doneTitle}
-            </h1>
-            <p className="start-hint">
-              {t.doneHint}
-            </p>
-            <ul className="start-ideas">
-              {needs.map((n, i) => (
-                <li key={n} style={{ animationDelay: `${i * 90}ms` }}>
-                  <span className="dot" aria-hidden="true" />
-                  <div>
-                    <b>{t.ideas[n].title}</b>
-                    <p>{t.ideas[n].text}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <div className="start-next">
-              <p>{t.nextText}</p>
-              <div className="row-wrap">
-                <a href={site.bookingUrl} className="btn btn-dark btn-lg">
-                  {t.book}
-                </a>
-                <a href={`mailto:${site.email}`} className="btn btn-line btn-lg">
-                  {t.fallback} {site.email}
-                </a>
+          {step === "done" && (
+            <>
+              <p className="start-badge">{t.badge}</p>
+              <h1 className="start-q">{hi(t.doneTitle)}</h1>
+              <p className="start-hint">{t.doneHint}</p>
+              <ul className="start-ideas">
+                {plan.map((p, n) => (
+                  <li key={p} style={{ animationDelay: `${n * 90}ms` }}>
+                    <span className="dot" aria-hidden="true" />
+                    <div>
+                      <b>{t.solutions[p].title}</b>
+                      <p>{t.solutions[p].text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <div className="start-next">
+                <p>{t.nextText}</p>
+                <div className="row-wrap">
+                  <a href={site.bookingUrl} className="btn btn-dark btn-lg">
+                    {t.book}
+                  </a>
+                  <a href={`mailto:${site.email}`} className="btn btn-line btn-lg">
+                    {t.fallback} {site.email}
+                  </a>
+                </div>
               </div>
-            </div>
-          </section>
-        )}
+            </>
+          )}
+        </section>
       </div>
     </div>
   );

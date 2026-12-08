@@ -8,27 +8,9 @@ import { Reveal } from "@/components/Reveal";
 import { Socials } from "@/components/Socials";
 import { LogoMark } from "@/components/Logo";
 import { BusyworkCalculator } from "@/components/BusyworkCalculator";
-import { ScrollProgress } from "@/components/ScrollProgress";
 import { site } from "@/lib/site";
 import { getDict, isLang } from "@/lib/i18n";
 
-const stack = [
-  "Next.js",
-  "React",
-  "TypeScript",
-  ".NET",
-  "Azure",
-  "Vercel",
-  "Node.js",
-  "Postgres",
-  "Stripe",
-  "Shopify",
-  "React Native",
-  "OpenAI",
-  "Claude",
-  "Dynamics 365",
-  "Figma",
-];
 
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
@@ -62,7 +44,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       <a href="#main" className="skip-link">
         {t.footer.skip}
       </a>
-      <ScrollProgress />
       <Header t={t} lang={lang} />
       <main id="main">
         {/* 1. Hero */}
@@ -119,67 +100,25 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
                   <small>{t.hero.f2s}</small>
                 </div>
               </div>
-              <div className="photo-hud" aria-hidden="true">
-                <span>
-                  SPD <b>M 1.0</b>
-                </span>
-                <span>
-                  ALT <b>FL350</b>
-                </span>
-                <span>
-                  ORIGIN <b>YUL</b>
-                </span>
-              </div>
             </div>
           </div>
         </section>
 
-        {/* 2. Built with */}
-        <section className="marquee" aria-label={t.marquee}>
-          <p className="marquee-label">{t.marquee}</p>
-          <div className="marquee-track">
-            {[0, 1].map((n) => (
-              <ul key={n} aria-hidden={n === 1}>
-                {stack.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ul>
-            ))}
-          </div>
-        </section>
-
-        {/* 3. Problem */}
-        <section className="section section-tight" aria-labelledby="pain-title">
-          <div className="wrap pain-grid">
-            <Reveal className="pain-head">
-              <span className="eyebrow">{t.pain.eyebrow}</span>
-              <h2 id="pain-title" className="h2">
-                {t.pain.h} <span className="accent">{t.pain.hAccent}</span>
-              </h2>
-            </Reveal>
-            <ol className="pain-list">
-              {t.pain.items.map((p, i) => (
-                <li key={p.title}>
-                  <Reveal delay={i * 90} className="pain-row">
-                    <span className="pain-n">{String(i + 1).padStart(2, "0")}</span>
-                    <div>
-                      <h3>{p.title}</h3>
-                      <p>{p.text}</p>
-                    </div>
-                  </Reveal>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <Reveal className="wrap fix-line">
-            <p>{t.pain.fix}</p>
-            <Link href={start} className="text-link fix-link">
-              {t.hero.cta} →
-            </Link>
+        {/* 2. The cost of the problem */}
+        <section id="calculator" className="section section-calc" aria-labelledby="calc-title">
+          <Reveal className="wrap section-head">
+            <span className="eyebrow">{t.calc.eyebrow}</span>
+            <h2 id="calc-title" className="h2">
+              {t.calc.h} <span className="accent">{t.calc.hAccent}</span>
+            </h2>
+            <p className="muted narrow">{t.calc.sub}</p>
+          </Reveal>
+          <Reveal className="wrap">
+            <BusyworkCalculator t={t.calc} lang={lang} />
           </Reveal>
         </section>
 
-        {/* 4. What we build */}
+        {/* 3. The solution */}
         <section id="services" className="section" aria-labelledby="services-title">
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(servicesJsonLd) }} />
           <Reveal className="wrap section-head">
@@ -197,20 +136,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               {t.services.more}
             </Link>
           </div>
-        </section>
-
-        {/* 5. Calculator */}
-        <section id="calculator" className="section section-calc" aria-labelledby="calc-title">
-          <Reveal className="wrap section-head">
-            <span className="eyebrow">{t.calc.eyebrow}</span>
-            <h2 id="calc-title" className="h2">
-              {t.calc.h} <span className="accent">{t.calc.hAccent}</span>
-            </h2>
-            <p className="muted narrow">{t.calc.sub}</p>
-          </Reveal>
-          <Reveal className="wrap">
-            <BusyworkCalculator t={t.calc} lang={lang} />
-          </Reveal>
         </section>
 
         {/* 6. Process */}
