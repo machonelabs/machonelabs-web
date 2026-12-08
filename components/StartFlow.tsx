@@ -205,7 +205,7 @@ export function StartFlow({ t }: { t: Dict["start"] }) {
           <section key="done" className="start-card start-done dir-1" aria-labelledby="q-done">
             <p className="start-badge">{t.badge}</p>
             <h1 id="q-done" className="start-q">
-              {t.doneTitle(first)}
+              {first ? t.doneTitleNamed.replace("{name}", first) : t.doneTitle}
             </h1>
             <p className="start-hint">
               {t.doneHint}
