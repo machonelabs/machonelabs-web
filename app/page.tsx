@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Header } from "@/components/Header";
-import { RotatingWord } from "@/components/RotatingWord";
 import { Bento } from "@/components/Bento";
 import { FlightPath } from "@/components/FlightPath";
 import { Reveal } from "@/components/Reveal";
@@ -103,9 +102,8 @@ export default function Home() {
             </h1>
             <div className="hero-side">
               <p className="hero-lead">
-                We design, build and launch{" "}
-                <RotatingWord words={["websites", "web apps", "mobile apps", "SaaS products", "AI agents", "automations"]} />{" "}
-                that win small businesses more customers and save them hours every week.
+                We design, build and launch websites, apps, SaaS products and AI agents that win small businesses
+                more customers and save them hours every week.
               </p>
               <div className="row-wrap">
                 <Link href="/start" className="btn btn-dark btn-lg">
