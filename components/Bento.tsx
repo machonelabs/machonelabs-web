@@ -36,6 +36,18 @@ export function Bento() {
         </header>
         <div className="demo-phone" aria-hidden="true">
           <div className="phone-notch" />
+          <div className="phone-status">
+            <span>9:41</span>
+            <span className="phone-icons">
+              <span className="sig">
+                <i />
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className="bat" />
+            </span>
+          </div>
           <div className="phone-head">
             <small>Thursday</small>
             <b>Today&apos;s bookings</b>
@@ -80,6 +92,7 @@ export function Bento() {
             <span>16:15</span>
           </div>
           <div className="phone-btn">Book an appointment</div>
+          <div className="phone-home" />
         </div>
       </article>
 

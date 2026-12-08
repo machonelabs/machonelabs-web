@@ -1,4 +1,5 @@
 import { LogoMark } from "@/components/Logo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const links = [
   { href: "#services", label: "Services" },
@@ -27,6 +28,7 @@ export function Header() {
             <i aria-hidden="true" />
             Taking new projects
           </span>
+          <ThemeToggle />
           <a href="#plan" className="btn btn-dark btn-sm header-cta">
             Talk to us
           </a>
