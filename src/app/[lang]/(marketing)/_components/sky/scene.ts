@@ -333,7 +333,6 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
           }`,
       }),
     );
-    m.rotation.y = Math.PI / 2; // perpendicular to the flight path
     m.visible = false;
     m.renderOrder = 4;
     scene.add(m);
@@ -613,7 +612,12 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
       const k = (boomAge - i * 0.12) / 1.3;
       r.visible = k >= 0 && k < 1;
       if (!r.visible) return;
-      if (k < 0.05) r.position.copy(jet.position).add(new THREE.Vector3(0.4, 0, 0));
+      if (k < 0.05) {
+        r.position.copy(jet.position).add(new THREE.Vector3(0.4, 0, 0));
+        // Face the camera, then turn partly toward the flight path so it reads as a ring in 3D.
+        r.lookAt(camera.position);
+        r.rotateY(0.85);
+      }
       ringUniforms[i].uK.value = k;
       const s = (0.8 + Math.pow(k, 0.6) * 9) * (m ? 0.7 : 1);
       r.scale.set(s, s, s);
