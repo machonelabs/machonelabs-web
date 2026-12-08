@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   description: site.description,
   applicationName: site.name,
   keywords: [
-    "Mach 1 Labs",
+    "Mach One Labs",
     "software studio Montreal",
     "web design Montreal",
     "small business website",

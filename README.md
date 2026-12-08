@@ -1,6 +1,6 @@
 # machonelabs.com
 
-Website for **Mach 1 Labs**, a Montreal software studio.
+Website for **Mach One Labs**, a Montreal software studio.
 
 Built with Next.js (App Router) and TypeScript. Plain CSS, no UI framework.
 

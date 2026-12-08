@@ -11,9 +11,9 @@ export function Header() {
   return (
     <header className="site-header">
       <div className="header-bar">
-        <a href="#top" className="brand" aria-label="Mach 1 Labs home">
+        <a href="#top" className="brand" aria-label="Mach One Labs home">
           <LogoMark />
-          <span>Mach 1 Labs</span>
+          <span>Mach One Labs</span>
         </a>
         <nav aria-label="Main" className="nav-desktop">
           {links.map((l) => (

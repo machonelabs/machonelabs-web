@@ -185,9 +185,9 @@ export default function Home() {
       <footer className="footer">
         <div className="wrap footer-grid">
           <div className="footer-brand">
-            <a href="#top" className="brand" aria-label="Mach 1 Labs home">
+            <a href="#top" className="brand" aria-label="Mach One Labs home">
               <LogoMark size={30} />
-              <span>Mach 1 Labs</span>
+              <span>Mach One Labs</span>
             </a>
             <p className="muted">Breaking software barriers with AI-powered SaaS, websites, apps and automation.</p>
             <Socials />
@@ -213,11 +213,11 @@ export default function Home() {
           </div>
         </div>
         <div className="wrap footer-bottom">
-          <span>© {new Date().getFullYear()} Mach 1 Labs. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} Mach One Labs. All rights reserved.</span>
           <span className="mono">YUL · 45.47°N 73.74°W</span>
         </div>
         <div className="footer-word" aria-hidden="true">
-          MACH 1 LABS
+          MACH ONE LABS
         </div>
       </footer>
     </>
