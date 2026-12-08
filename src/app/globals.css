@@ -3600,7 +3600,7 @@ svg.footer-word text {
   background: color-mix(in srgb, var(--accent) 11%, var(--surface));
   border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
   transform-origin: left center;
-  transform: scaleX(var(--p, 1));
+  transform: scaleX(clamp(0, calc(var(--p, 1) * 1.7), 1));
 }
 .ba-arrow {
   width: 64px;
