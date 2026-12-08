@@ -49,7 +49,7 @@ void main(){
   vec4 mv=modelViewMatrix*vec4(pos,1.0);
   vDepth=-mv.z;
   gl_Position=projectionMatrix*mv;
-  gl_PointSize=uPoint*(1.0+smoothstep(14.0,24.0,pos.y)*2.5)*(120.0/max(vDepth,1.0));
+  gl_PointSize=clamp(uPoint*(1.0+smoothstep(14.0,24.0,pos.y)*2.0)*(70.0/max(vDepth,1.0)),1.0,3.2);
 }
 `;
 
@@ -58,9 +58,11 @@ uniform vec3 uLow;
 uniform vec3 uHigh;
 uniform float uAlpha;
 uniform float uFlash;
+uniform float uIsPoint;
 varying float vH;
 varying float vDepth;
 void main(){
+  if(uIsPoint>0.5){ vec2 c=gl_PointCoord-0.5; if(dot(c,c)>0.25) discard; }
   float fog=1.0-smoothstep(30.0,250.0,vDepth);
   float near=smoothstep(2.0,14.0,vDepth);
   vec3 col=mix(uLow,uHigh,smoothstep(9.0,22.0,vH));
@@ -115,8 +117,9 @@ export function HeroScene({ onBoom }: Props) {
         uPoint: { value: 1.4 },
         uLow: { value: new THREE.Color("#3d6fb3") },
         uHigh: { value: new THREE.Color("#ff7a45") },
-        uAlpha: { value: 0.55 },
+        uAlpha: { value: 0.7 },
         uFlash: { value: 0 },
+        uIsPoint: { value: 0 },
       };
 
       const lines = new THREE.Mesh(
@@ -132,7 +135,7 @@ export function HeroScene({ onBoom }: Props) {
       );
       scene.add(lines);
 
-      const dotUniforms = { ...uniforms, uAlpha: { value: 0.95 }, uLow: { value: new THREE.Color("#8fb8ff") } };
+      const dotUniforms = { ...uniforms, uAlpha: { value: 0.9 }, uIsPoint: { value: 1 }, uLow: { value: new THREE.Color("#8fb8ff") } };
       const dots = new THREE.Points(
         geometry,
         new THREE.ShaderMaterial({
