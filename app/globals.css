@@ -446,11 +446,19 @@ p {
   vertical-align: bottom;
   overflow: hidden;
   font-weight: 600;
+  text-align: left;
 }
 .rotator-word {
   grid-area: 1 / 1;
   color: var(--accent-ink);
-  animation: wordIn 0.55s var(--ease) both;
+  opacity: 0;
+  transform: translateY(90%);
+  transition: opacity 0.45s ease, transform 0.55s var(--ease);
+  white-space: nowrap;
+}
+.rotator-word.on {
+  opacity: 1;
+  transform: none;
 }
 @keyframes wordIn {
   from {
@@ -1093,6 +1101,16 @@ p {
   border: 1px solid var(--line);
   border-bottom-left-radius: 4px;
 }
+.chat-slot {
+  display: grid;
+}
+.chat-slot > * {
+  grid-area: 1 / 1;
+}
+.chat-slot .bubble.typing {
+  align-self: start;
+  width: fit-content;
+}
 .bubble.typing {
   display: flex;
   gap: 4px;
@@ -1111,8 +1129,10 @@ p {
 .bubble.typing i:nth-child(3) {
   animation-delay: 0.3s;
 }
-.bubble.reply,
-.agent-steps {
+.chat-reply {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   animation: replyShow 7s infinite;
 }
 .agent-steps {
@@ -1137,20 +1157,14 @@ p {
   0%,
   10% {
     opacity: 0;
-    height: 0;
-    padding: 0 12px;
   }
   14%,
   36% {
     opacity: 1;
-    height: 30px;
-    padding: 12px;
   }
   40%,
   100% {
     opacity: 0;
-    height: 0;
-    padding: 0 12px;
   }
 }
 @keyframes replyShow {

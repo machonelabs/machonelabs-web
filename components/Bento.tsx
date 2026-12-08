@@ -104,16 +104,20 @@ export function Bento() {
         </header>
         <div className="demo-chat" aria-hidden="true">
           <div className="bubble me">Can you move my 3pm and tell the client?</div>
-          <div className="bubble agent typing">
-            <i />
-            <i />
-            <i />
-          </div>
-          <div className="bubble agent reply">Done. Moved to 4:30, calendar updated, client emailed.</div>
-          <div className="agent-steps">
-            <span>✓ Calendar</span>
-            <span>✓ Email</span>
-            <span>✓ CRM</span>
+          <div className="chat-slot">
+            <div className="bubble agent typing">
+              <i />
+              <i />
+              <i />
+            </div>
+            <div className="chat-reply">
+              <div className="bubble agent reply">Done. Moved to 4:30, calendar updated, client emailed.</div>
+              <div className="agent-steps">
+                <span>✓ Calendar</span>
+                <span>✓ Email</span>
+                <span>✓ CRM</span>
+              </div>
+            </div>
           </div>
         </div>
       </article>

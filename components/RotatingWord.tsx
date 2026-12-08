@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+/** Cycles through words. All words share one grid cell, so the box is always as wide as the longest word and nothing around it shifts. */
 export function RotatingWord({ words, interval = 2200 }: { words: string[]; interval?: number }) {
   const [i, setI] = useState(0);
 
@@ -12,11 +13,12 @@ export function RotatingWord({ words, interval = 2200 }: { words: string[]; inte
   }, [words.length, interval]);
 
   return (
-    <span className="rotator" aria-live="off">
-      <span key={words[i]} className="rotator-word">
-        {words[i]}
-      </span>
-      <span className="sr-only">{words.join(", ")}</span>
+    <span className="rotator">
+      {words.map((w, n) => (
+        <span key={w} className={`rotator-word ${n === i ? "on" : ""}`} aria-hidden={n !== i}>
+          {w}
+        </span>
+      ))}
     </span>
   );
 }
