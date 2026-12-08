@@ -244,7 +244,7 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
       varying float vT; varying float vA;
       void main() {
         vT = position.y / 1.8 + 0.5; // 0 at nozzle, 1 at the tip
-        vA = atan(position.z, position.x);
+        vA = uv.x * 6.2831853; // angle around the cone (atan breaks at the tip)
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }`,
     fragmentShader: /* glsl */ `
@@ -276,7 +276,7 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
       varying float vT; varying float vA; varying float vFres;
       void main() {
         vT = position.y / 2.0 + 0.5; // 1 at apex (front), 0 at rim
-        vA = atan(position.z, position.x);
+        vA = uv.x * 6.2831853; // angle around the cone (atan breaks at the tip)
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
         vec3 n = normalize(normalMatrix * normal);
         vFres = 1.0 - abs(dot(n, normalize(-mv.xyz)));
