@@ -3374,7 +3374,7 @@ svg.footer-word text {
   }
   .sky-scrim {
     background:
-      linear-gradient(180deg, color-mix(in srgb, var(--bg) 55%, transparent) 0%, color-mix(in srgb, var(--bg) 20%, transparent) 55%, transparent 70%),
+      linear-gradient(180deg, color-mix(in srgb, var(--bg) 60%, transparent) 0%, color-mix(in srgb, var(--bg) 38%, transparent) 62%, transparent 84%),
       linear-gradient(180deg, transparent 92%, var(--bg) 100%);
   }
   .sky-after {
