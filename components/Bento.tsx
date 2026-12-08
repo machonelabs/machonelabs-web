@@ -8,7 +8,7 @@ export function Bento() {
       <article className="card card-web">
         <header className="card-head">
           <span className="eyebrow">Websites</span>
-          <h3>Sites that turn visitors into customers.</h3>
+          <h3>Websites that bring in customers, not just visitors.</h3>
         </header>
         <div className="demo-browser" aria-hidden="true">
           <div className="browser-bar">
@@ -32,7 +32,7 @@ export function Bento() {
       <article className="card card-app">
         <header className="card-head">
           <span className="eyebrow">Web and mobile apps</span>
-          <h3>Booking, ordering, portals.</h3>
+          <h3>Apps your customers actually enjoy using.</h3>
         </header>
         <div className="demo-phone" aria-hidden="true">
           <div className="phone-notch" />
@@ -100,7 +100,7 @@ export function Bento() {
       <article className="card card-ai">
         <header className="card-head">
           <span className="eyebrow">AI agents</span>
-          <h3>Agentic workflows that get things done.</h3>
+          <h3>AI agents that handle the busywork.</h3>
         </header>
         <div className="demo-chat" aria-hidden="true">
           <div className="bubble me">Can you move my 3pm and tell the client?</div>
@@ -126,7 +126,7 @@ export function Bento() {
       <article className="card card-saas">
         <header className="card-head">
           <span className="eyebrow">SaaS products</span>
-          <h3>From idea to paying users.</h3>
+          <h3>Your idea, turned into a product people pay for.</h3>
         </header>
         <div className="demo-dash" aria-hidden="true">
           <svg viewBox="0 0 300 110" preserveAspectRatio="none" className="dash-line">
@@ -144,7 +144,7 @@ export function Bento() {
       <article className="card card-auto">
         <header className="card-head">
           <span className="eyebrow">Automation</span>
-          <h3>Your apps, talking to each other.</h3>
+          <h3>Your tools, finally working together.</h3>
         </header>
         <div className="demo-flow" aria-hidden="true">
           <svg viewBox="0 0 300 120" className="flow-svg">
@@ -166,7 +166,7 @@ export function Bento() {
       <article className="card card-more">
         <header className="card-head">
           <span className="eyebrow">And more</span>
-          <h3>If it&apos;s tech, ask us.</h3>
+          <h3>If it runs on code, we can build it.</h3>
         </header>
         <ul className="chips">
           {["Cloud", "Integrations", "Dashboards", "E-commerce", "APIs", "Maintenance", "Consulting", "Migrations"].map((c) => (

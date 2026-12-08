@@ -66,11 +66,11 @@ export function FlightPath() {
           <div>
             <span className="eyebrow">How we work</span>
             <h2 id="process-title" className="h2">
-              Design. Build. Test. <span className="accent">Ship.</span>
+              From idea to launch in <span className="accent">weeks, not months.</span>
             </h2>
           </div>
           <p className="muted narrow">
-            One small team from first sketch to launch. You always talk to the people building your project.
+            One small team from first sketch to launch, so you always talk to the people building your project.
           </p>
         </div>
         <div className="wrap flight-map">

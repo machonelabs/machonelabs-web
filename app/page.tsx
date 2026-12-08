@@ -1,9 +1,9 @@
-import { Header } from "@/components/Header";
 import Image from "next/image";
+import Link from "next/link";
+import { Header } from "@/components/Header";
 import { RotatingWord } from "@/components/RotatingWord";
 import { Bento } from "@/components/Bento";
 import { FlightPath } from "@/components/FlightPath";
-import { Planner } from "@/components/Planner";
 import { Reveal } from "@/components/Reveal";
 import { Socials } from "@/components/Socials";
 import { LogoMark } from "@/components/Logo";
@@ -27,21 +27,69 @@ const stack = [
   "Figma",
 ];
 
-const promises = [
-  { k: "01", title: "A clear quote first", text: "You get a written plan, timeline and fixed price before any work starts. No surprises." },
-  { k: "02", title: "A demo every week", text: "A live preview link from week one, so you see real progress, not status reports." },
-  { k: "03", title: "You own everything", text: "Code, design files, accounts and domains are yours. No lock-in, ever." },
-  { k: "04", title: "Talk to the builder", text: "No account managers in between. You speak directly with the developer." },
-  { k: "05", title: "Fast by default", text: "Modern stack, tuned for speed and search, and great on every phone." },
-  { k: "06", title: "Here after launch", text: "Fixes, updates and new features when you need them. Reply within one business day." },
+const pains = [
+  {
+    title: "Your website isn't bringing in customers.",
+    text: "It looks okay, but nobody books, buys or calls. Or it's slow, hard to update and embarrassing on a phone.",
+  },
+  {
+    title: "You're doing the same tasks every single day.",
+    text: "Copying data between apps, chasing invoices, answering the same messages. Hours gone every week.",
+  },
+  {
+    title: "You have an idea, but no one to build it.",
+    text: "Agencies are expensive and slow. Freelancers disappear. You just want it built properly.",
+  },
 ];
+
+const promises = [
+  { k: "01", title: "A fixed quote first", text: "A written plan, timeline and fixed price before any work starts. No surprise invoices." },
+  { k: "02", title: "A demo every week", text: "A live preview link from week one, so you see real progress, not status reports." },
+  { k: "03", title: "You own everything", text: "Code, designs, accounts and domains are yours. No lock-in, ever." },
+  { k: "04", title: "Talk to the builder", text: "No account managers in the middle. You speak directly with the developer." },
+  { k: "05", title: "Fast and found", text: "Built for speed, search engines and phones from day one." },
+  { k: "06", title: "Here after launch", text: "Fixes, updates and new features when you need them. Replies within one business day." },
+];
+
+const faqs = [
+  {
+    q: "How much does a project cost?",
+    a: "Every project is different, so we don't guess. After a free 20-minute call you get a fixed quote in writing, so you know the full price before anything starts.",
+  },
+  {
+    q: "How long does it take?",
+    a: "A website is usually a matter of weeks, while apps and SaaS products take longer. Your plan includes a clear timeline, and you see progress every week.",
+  },
+  {
+    q: "Do I own the code and the website?",
+    a: "Yes. Everything we build is yours: code, designs, domains and accounts. If you ever want to move on, you take it all with you.",
+  },
+  {
+    q: "Can you work with what I already have?",
+    a: "Absolutely. We can redesign or speed up an existing site, add features to an app, or connect the tools you already use.",
+  },
+  {
+    q: "What happens after launch?",
+    a: "We show you how everything works and stay available for fixes, updates and new features. Most clients keep us on for ongoing improvements.",
+  },
+  {
+    q: "Do you only work with businesses in Montreal?",
+    a: "No. We're based in Montreal and work with clients anywhere, in English or French, over video calls.",
+  },
+];
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+};
 
 export default function Home() {
   return (
     <>
       <Header />
       <main id="top">
-        {/* ---------- Hero ---------- */}
+        {/* ---------- 1. Hero: what we do + outcome ---------- */}
         <section className="hero" aria-labelledby="hero-title">
           <div className="wrap hero-copy">
             <span className="eyebrow">Software studio · Montreal</span>
@@ -55,18 +103,23 @@ export default function Home() {
             </h1>
             <div className="hero-side">
               <p className="hero-lead">
-                We design, build, test and ship{" "}
+                We design, build and launch{" "}
                 <RotatingWord words={["websites", "web apps", "mobile apps", "SaaS products", "AI agents", "automations"]} />{" "}
-                for small businesses of every kind.
+                that win small businesses more customers and save them hours every week.
               </p>
               <div className="row-wrap">
-                <a href="#plan" className="btn btn-dark btn-lg">
-                  Start your project <span aria-hidden="true">→</span>
-                </a>
+                <Link href="/start" className="btn btn-dark btn-lg">
+                  Get a free project plan <span aria-hidden="true">→</span>
+                </Link>
                 <a href="#services" className="btn btn-line btn-lg">
                   See what we build
                 </a>
               </div>
+              <ul className="trust">
+                <li>Free 20-min call</li>
+                <li>Fixed quote</li>
+                <li>Reply in 1 business day</li>
+              </ul>
             </div>
           </div>
           <div className="wrap">
@@ -94,17 +147,23 @@ export default function Home() {
                 </div>
               </div>
               <div className="photo-hud" aria-hidden="true">
-                <span>SPD <b>M 1.0</b></span>
-                <span>ALT <b>FL350</b></span>
-                <span>ORIGIN <b>YUL</b></span>
+                <span>
+                  SPD <b>M 1.0</b>
+                </span>
+                <span>
+                  ALT <b>FL350</b>
+                </span>
+                <span>
+                  ORIGIN <b>YUL</b>
+                </span>
               </div>
             </div>
           </div>
         </section>
 
-        {/* ---------- Stack marquee ---------- */}
+        {/* ---------- 2. Built with ---------- */}
         <section className="marquee" aria-label="Tools we build with">
-          <p className="marquee-label">Built with the tools the best teams use</p>
+          <p className="marquee-label">Built with the same tools as the world&apos;s best software teams</p>
           <div className="marquee-track">
             {[0, 1].map((n) => (
               <ul key={n} aria-hidden={n === 1}>
@@ -116,7 +175,38 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ---------- What we build ---------- */}
+        {/* ---------- 3. Problem ---------- */}
+        <section className="section section-tight" aria-labelledby="pain-title">
+          <Reveal className="wrap section-head">
+            <span className="eyebrow">Sound familiar?</span>
+            <h2 id="pain-title" className="h2">
+              Running a business is hard enough. <span className="accent">Your tech shouldn&apos;t be.</span>
+            </h2>
+          </Reveal>
+          <ul className="wrap pains">
+            {pains.map((p, i) => (
+              <li key={p.title}>
+                <Reveal delay={i * 90} className="pain">
+                  <span className="pain-x" aria-hidden="true">
+                    ×
+                  </span>
+                  <h3>{p.title}</h3>
+                  <p>{p.text}</p>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+          <Reveal className="wrap fix-line">
+            <p>
+              <span className="fix-check" aria-hidden="true">
+                ✓
+              </span>
+              We fix that. One small team that designs, builds and runs your tech, so you can run your business.
+            </p>
+          </Reveal>
+        </section>
+
+        {/* ---------- 4. What we build ---------- */}
         <section id="services" className="section" aria-labelledby="services-title">
           <Reveal className="wrap section-head">
             <span className="eyebrow">What we build</span>
@@ -124,28 +214,28 @@ export default function Home() {
               Everything tech, <span className="accent">under one roof.</span>
             </h2>
             <p className="muted narrow">
-              From a fast website for your shop to AI agents that run your back office. Here is what that looks like.
+              From a website for your shop to AI agents that run your back office. Here&apos;s what that looks like.
             </p>
           </Reveal>
           <Reveal className="wrap">
             <Bento />
           </Reveal>
           <div className="wrap center-cta">
-            <a href="#plan" className="btn btn-line">
-              Not sure what you need? Answer 4 quick questions →
-            </a>
+            <Link href="/start" className="btn btn-line">
+              Not sure what you need? Get a free plan in 1 minute →
+            </Link>
           </div>
         </section>
 
-        {/* ---------- Process ---------- */}
+        {/* ---------- 5. Process ---------- */}
         <FlightPath />
 
-        {/* ---------- Why us ---------- */}
+        {/* ---------- 6. Why us ---------- */}
         <section id="why" className="section" aria-labelledby="why-title">
           <Reveal className="wrap section-head">
             <span className="eyebrow">Why work with us</span>
             <h2 id="why-title" className="h2">
-              Built with care. <span className="accent">Delivered with confidence.</span>
+              No surprises. <span className="accent">Just great work, on time.</span>
             </h2>
           </Reveal>
           <ul className="wrap promises">
@@ -161,31 +251,34 @@ export default function Home() {
           </ul>
         </section>
 
-        {/* ---------- Planner ---------- */}
-        <section id="plan" className="section section-plan" aria-labelledby="plan-title">
-          <div className="wrap plan-grid">
-            <Reveal className="plan-intro">
-              <span className="eyebrow">Start a project</span>
-              <h2 id="plan-title" className="h2">
-                Tell us what you&apos;re <span className="accent">building.</span>
+        {/* ---------- 7. FAQ ---------- */}
+        <section id="faq" className="section section-faq" aria-labelledby="faq-title">
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+          <div className="wrap faq-grid">
+            <Reveal className="section-head faq-head">
+              <span className="eyebrow">Questions</span>
+              <h2 id="faq-title" className="h2">
+                Good questions, <span className="accent">straight answers.</span>
               </h2>
               <p className="muted">
-                Four quick questions. You&apos;ll get a suggested starting point right away, and you can book a free
-                20-minute call if it sounds right.
+                Something else on your mind? <a href={`mailto:${site.email}`} className="text-link">Email us</a>.
               </p>
-              <ul className="plan-points">
-                <li>Takes about a minute</li>
-                <li>No sign-up, no spam</li>
-                <li>Reply within one business day</li>
-              </ul>
             </Reveal>
-            <Reveal delay={120} className="plan-box">
-              <Planner />
-            </Reveal>
+            <div className="faq-list">
+              {faqs.map((f) => (
+                <details key={f.q} className="faq">
+                  <summary>
+                    {f.q}
+                    <span className="faq-icon" aria-hidden="true" />
+                  </summary>
+                  <p>{f.a}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
 
-        {/* ---------- Final CTA ---------- */}
+        {/* ---------- 8. Final CTA ---------- */}
         <section id="contact" className="cta" aria-labelledby="contact-title">
           <Image
             src="https://images.unsplash.com/photo-1529947327457-8f5cb53bc1b6"
@@ -199,11 +292,14 @@ export default function Home() {
             <h2 id="contact-title" className="cta-title">
               Cleared for takeoff?
             </h2>
-            <p className="cta-lead">Book a free 20-minute call, or send us an email. We reply within one business day.</p>
+            <p className="cta-lead">
+              Tell us about your project in about a minute. You&apos;ll get a suggested plan right away, and a real
+              person replies within one business day.
+            </p>
             <div className="row-wrap center-row">
-              <a href={site.bookingUrl} className="btn btn-dark btn-lg">
-                Book a free call
-              </a>
+              <Link href="/start" className="btn btn-dark btn-lg">
+                Start your project <span aria-hidden="true">→</span>
+              </Link>
               <a href={`mailto:${site.email}`} className="btn btn-line btn-lg">
                 {site.email}
               </a>
@@ -215,11 +311,13 @@ export default function Home() {
       <footer className="footer">
         <div className="wrap footer-grid">
           <div className="footer-brand">
-            <a href="#top" className="brand" aria-label="Mach One Labs home">
+            <Link href="/" className="brand" aria-label="Mach One Labs home">
               <LogoMark size={30} />
               <span>Mach One Labs</span>
-            </a>
-            <p className="muted">Breaking software barriers with AI-powered SaaS, websites, apps and automation.</p>
+            </Link>
+            <p className="muted">
+              A Montreal software studio breaking software barriers with websites, apps, SaaS and AI automation.
+            </p>
             <Socials />
           </div>
           <nav aria-label="Services" className="footer-col">
@@ -234,7 +332,8 @@ export default function Home() {
             <h3>Company</h3>
             <a href="#process">How we work</a>
             <a href="#why">Why us</a>
-            <a href="#plan">Start a project</a>
+            <a href="#faq">FAQ</a>
+            <Link href="/start">Start a project</Link>
           </nav>
           <div className="footer-col">
             <h3>Contact</h3>
