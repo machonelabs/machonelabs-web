@@ -5,6 +5,7 @@ import { Header } from "@/components/Header";
 import { Reveal } from "@/components/Reveal";
 import { Socials } from "@/components/Socials";
 import { LogoMark } from "@/components/Logo";
+import { SplitHeading } from "@/components/SplitWords";
 import { hasLocale, localeTags, otherLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { href } from "@/lib/routes";
@@ -12,6 +13,7 @@ import { site } from "@/lib/site";
 import { Bento } from "./_components/Bento";
 import { FlightPath } from "./_components/FlightPath";
 import { BusyworkCalculator } from "./_components/BusyworkCalculator";
+import { JetLayer } from "./_components/jet/JetLayer";
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -111,7 +113,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <Reveal className="wrap section-head">
             <span className="eyebrow">{t.calc.eyebrow}</span>
             <h2 id="calc-title" className="h2">
-              {t.calc.h} <span className="accent">{t.calc.hAccent}</span>
+              <SplitHeading h={t.calc.h} accent={t.calc.hAccent} />
             </h2>
             <p className="muted narrow">{t.calc.sub}</p>
           </Reveal>
@@ -126,7 +128,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <Reveal className="wrap section-head">
             <span className="eyebrow">{t.services.eyebrow}</span>
             <h2 id="services-title" className="h2">
-              {t.services.h} <span className="accent">{t.services.hAccent}</span>
+              <SplitHeading h={t.services.h} accent={t.services.hAccent} />
             </h2>
             <p className="muted narrow">{t.services.sub}</p>
           </Reveal>
@@ -148,7 +150,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <Reveal className="wrap section-head">
             <span className="eyebrow">{t.why.eyebrow}</span>
             <h2 id="why-title" className="h2">
-              {t.why.h} <span className="accent">{t.why.hAccent}</span>
+              <SplitHeading h={t.why.h} accent={t.why.hAccent} />
             </h2>
           </Reveal>
           <ul className="wrap promises">
@@ -171,7 +173,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             <Reveal className="section-head faq-head">
               <span className="eyebrow">{t.faq.eyebrow}</span>
               <h2 id="faq-title" className="h2">
-                {t.faq.h} <span className="accent">{t.faq.hAccent}</span>
+                <SplitHeading h={t.faq.h} accent={t.faq.hAccent} />
               </h2>
               <p className="muted">
                 {t.faq.other}{" "}
@@ -207,7 +209,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <Reveal className="wrap cta-inner">
             <span className="eyebrow">{t.cta.eyebrow}</span>
             <h2 id="contact-title" className="cta-title">
-              {t.cta.h}
+              <SplitHeading h={t.cta.h} />
             </h2>
             <p className="cta-lead">{t.cta.lead}</p>
             <div className="row-wrap center-row">
@@ -221,6 +223,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </Reveal>
         </section>
       </main>
+      <JetLayer />
 
       <footer className="footer">
         <div className="wrap footer-grid">

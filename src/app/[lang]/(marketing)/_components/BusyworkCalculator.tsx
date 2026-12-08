@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import type { Dict, Locale } from "@/i18n/types";
 import { localeTags } from "@/i18n/config";
@@ -62,6 +62,32 @@ function Stepper({ id, label, value, min, max, step, display, onChange, less, mo
   );
 }
 
+/** Smoothly counts a number toward its new value (instant for reduced motion). */
+function useTweened(value: number, ms = 650) {
+  const [shown, setShown] = useState(value);
+  const from = useRef(value);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShown(value);
+      from.current = value;
+      return;
+    }
+    const start = performance.now();
+    const a = from.current;
+    let raf = 0;
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - start) / ms);
+      const v = a + (value - a) * (1 - Math.pow(1 - k, 4));
+      from.current = v;
+      setShown(v);
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, ms]);
+  return shown;
+}
+
 export function BusyworkCalculator({ t, lang }: { t: Dict["calc"]; lang: Locale }) {
   const [people, setPeople] = useState(2);
   const [hours, setHours] = useState(6);
@@ -70,6 +96,8 @@ export function BusyworkCalculator({ t, lang }: { t: Dict["calc"]; lang: Locale 
 
   const yearlyHours = people * hours * WEEKS;
   const yearlyCost = yearlyHours * rate;
+  const costShown = useTweened(yearlyCost);
+  const hoursShown = useTweened(yearlyHours);
   const locale = localeTags[lang].hreflang;
   const money = (n: number) =>
     new Intl.NumberFormat(locale, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n);
@@ -96,14 +124,19 @@ export function BusyworkCalculator({ t, lang }: { t: Dict["calc"]; lang: Locale 
         <Stepper id={`${id}-p`} label={t.people} value={people} min={1} max={50} step={1} display={num(people)} onChange={setPeople} less={t.less} more={t.more} />
         <Stepper id={`${id}-h`} label={t.hours} value={hours} min={1} max={40} step={1} display={`${hours} h`} onChange={setHours} less={t.less} more={t.more} />
         <Stepper id={`${id}-r`} label={t.rate} value={rate} min={15} max={250} step={5} display={money(rate)} onChange={setRate} less={t.less} more={t.more} />
-        <div className="calc-total" aria-live="polite">
-          <p>{t.perYear}</p>
-          <p className="calc-big">
-            {money(yearlyCost)} <span>{t.perYearSuffix}</span>
+        <div className="calc-total">
+          <p className="sr-only" aria-live="polite">
+            {t.perYear} {money(yearlyCost)} {t.perYearSuffix}, {num(yearlyHours)} {t.hoursYear}
           </p>
-          <p className="calc-sub">
-            {num(yearlyHours)} {t.hoursYear}
-          </p>
+          <div aria-hidden="true">
+            <p>{t.perYear}</p>
+            <p className="calc-big">
+              {money(Math.round(costShown))} <span>{t.perYearSuffix}</span>
+            </p>
+            <p className="calc-sub">
+              {num(Math.round(hoursShown))} {t.hoursYear}
+            </p>
+          </div>
         </div>
       </div>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { AnimatePresence, MotionConfig, motion, type Variants } from "motion/react";
 import { site } from "@/lib/site";
 import type { Dict } from "@/i18n/types";
 
@@ -9,6 +10,13 @@ type Step = "intro" | "name" | "type" | "week" | "wand" | "reco" | "time" | "bud
 const FLOW: Step[] = ["intro", "name", "type", "week", "wand", "reco", "time", "budget", "contact", "done"];
 const SOLUTIONS = ["website", "app", "automation", "agent", "saas"] as const;
 type Sol = (typeof SOLUTIONS)[number];
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+const card: Variants = {
+  enter: (d: number) => ({ opacity: 0, y: d * 56, filter: "blur(8px)" }),
+  center: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.6, ease: EASE } },
+  exit: (d: number) => ({ opacity: 0, y: d * -40, filter: "blur(6px)", transition: { duration: 0.26, ease: [0.4, 0, 1, 1] } }),
+};
 
 /** Turn what they told us into a suggested plan. */
 function recommend(type: string, week: string[], wand: string): Sol[] {
@@ -134,10 +142,17 @@ export function StartFlow({ t }: { t: T }) {
     multi?: boolean;
   }) => (
     <div className={`start-options ${opts.length > 4 ? "many" : ""} ${opts.every((o) => !o.sub) ? "compact" : ""}`}>
-      {opts.map((o) => {
+      {opts.map((o, n) => {
         const on = Array.isArray(value) ? value.includes(o.id) : value === o.id;
         return (
-          <button key={o.id} type="button" className={`start-option ${on ? "is-on" : ""}`} aria-pressed={on} onClick={() => onPick(o.id)}>
+          <button
+            key={o.id}
+            type="button"
+            className={`start-option ${on ? "is-on" : ""}`}
+            style={{ "--n": n } as React.CSSProperties}
+            aria-pressed={on}
+            onClick={() => onPick(o.id)}
+          >
             <span>
               <b>{o.label}</b>
               {o.sub && <small>{o.sub}</small>}
@@ -167,12 +182,27 @@ export function StartFlow({ t }: { t: T }) {
   );
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="start">
       <div className="start-progress" aria-hidden="true">
-        <span style={{ width: `${progress}%` }} />
+        <motion.span
+          initial={false}
+          animate={{ scaleX: progress / 100 }}
+          transition={{ type: "spring", stiffness: 140, damping: 22 }}
+        />
       </div>
       <div className="start-stage">
-        <section key={step} className={`start-card dir-${dir}`} aria-live="polite">
+        <AnimatePresence mode="wait" custom={dir} initial={false}>
+        <motion.section
+          key={step}
+          custom={dir}
+          variants={card}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          className="start-card"
+          aria-live="polite"
+        >
           {step === "intro" && (
             <>
               <p className="start-count">{t.intro.kicker}</p>
@@ -351,8 +381,10 @@ export function StartFlow({ t }: { t: T }) {
               </div>
             </>
           )}
-        </section>
+        </motion.section>
+        </AnimatePresence>
       </div>
     </div>
+    </MotionConfig>
   );
 }
