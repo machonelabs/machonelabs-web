@@ -13,9 +13,9 @@ type Sol = (typeof SOLUTIONS)[number];
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const card: Variants = {
-  enter: (d: number) => ({ opacity: 0, y: d * 56, filter: "blur(8px)" }),
-  center: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.6, ease: EASE } },
-  exit: (d: number) => ({ opacity: 0, y: d * -40, filter: "blur(6px)", transition: { duration: 0.26, ease: [0.4, 0, 1, 1] } }),
+  enter: (d: number) => ({ opacity: 0, y: d * 20 }),
+  center: { opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE } },
+  exit: (d: number) => ({ opacity: 0, y: d * -12, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }),
 };
 
 /** Turn what they told us into a suggested plan. */

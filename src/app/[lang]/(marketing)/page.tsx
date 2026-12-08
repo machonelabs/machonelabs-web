@@ -5,7 +5,6 @@ import { Header } from "@/components/Header";
 import { Reveal } from "@/components/Reveal";
 import { Socials } from "@/components/Socials";
 import { LogoMark } from "@/components/Logo";
-import { SplitHeading } from "@/components/SplitWords";
 import { hasLocale, localeTags, otherLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { href } from "@/lib/routes";
@@ -13,7 +12,7 @@ import { site } from "@/lib/site";
 import { Bento } from "./_components/Bento";
 import { FlightPath } from "./_components/FlightPath";
 import { BusyworkCalculator } from "./_components/BusyworkCalculator";
-import { JetLayer } from "./_components/jet/JetLayer";
+import { HeroSky } from "./_components/sky/HeroSky";
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -50,70 +49,43 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </a>
       <Header t={t} lang={lang} />
       <main id="main">
-        {/* 1. Hero */}
-        <section className="hero" aria-labelledby="hero-title">
-          <div className="wrap hero-copy">
-            <span className="eyebrow">{t.hero.eyebrow}</span>
-            <h1 id="hero-title" className="hero-title">
-              <span className="hero-line">
-                <span>{t.hero.l1}</span>
-              </span>
-              <span className="hero-line">
-                <span>{t.hero.l2}</span>
-              </span>
-            </h1>
-            <div className="hero-side">
-              <p className="hero-lead">{t.hero.lead}</p>
-              <div className="row-wrap">
-                <Link href={start} className="btn btn-dark btn-lg">
-                  {t.hero.cta} <span aria-hidden="true">→</span>
-                </Link>
-                <a href="#services" className="btn btn-line btn-lg">
-                  {t.hero.cta2}
-                </a>
-              </div>
-              <ul className="trust">
-                {t.hero.trust.map((x) => (
-                  <li key={x}>{x}</li>
-                ))}
-              </ul>
-            </div>
+        {/* 1. Hero: live 3D sky, scroll breaks the sound barrier */}
+        <HeroSky
+          label={t.hero.alt}
+          hint={t.hero.scroll}
+          after={{ kicker: t.hero.afterKicker, title: t.hero.afterTitle, text: t.hero.afterText }}
+        >
+          <span className="eyebrow">{t.hero.eyebrow}</span>
+          <h1 id="hero-title" className="hero-title">
+            <span className="hero-line">
+              <span>{t.hero.l1}</span>
+            </span>
+            <span className="hero-line">
+              <span>{t.hero.l2}</span>
+            </span>
+          </h1>
+          <p className="hero-lead">{t.hero.lead}</p>
+          <div className="row-wrap">
+            <Link href={start} className="btn btn-dark btn-lg">
+              {t.hero.cta} <span aria-hidden="true">→</span>
+            </Link>
+            <a href="#services" className="btn btn-line btn-lg">
+              {t.hero.cta2}
+            </a>
           </div>
-          <div className="wrap">
-            <div className="hero-photo">
-              <Image
-                src="https://images.unsplash.com/photo-1559070041-bd63cfe57127"
-                alt={t.hero.alt}
-                fill
-                priority
-                fetchPriority="high"
-                sizes="(max-width: 1240px) 100vw, 1200px"
-                className="hero-img"
-              />
-              <div className="float float-1" aria-hidden="true">
-                <span className="float-dot green" />
-                <div>
-                  <b>{t.hero.f1}</b>
-                  <small>{t.hero.f1s}</small>
-                </div>
-              </div>
-              <div className="float float-2" aria-hidden="true">
-                <span className="float-dot orange" />
-                <div>
-                  <b>{t.hero.f2}</b>
-                  <small>{t.hero.f2s}</small>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+          <ul className="trust">
+            {t.hero.trust.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </HeroSky>
 
         {/* 2. The cost of the problem */}
         <section id="calculator" className="section section-calc" aria-labelledby="calc-title">
           <Reveal className="wrap section-head">
             <span className="eyebrow">{t.calc.eyebrow}</span>
             <h2 id="calc-title" className="h2">
-              <SplitHeading h={t.calc.h} accent={t.calc.hAccent} />
+              {t.calc.h} <span className="accent">{t.calc.hAccent}</span>
             </h2>
             <p className="muted narrow">{t.calc.sub}</p>
           </Reveal>
@@ -128,7 +100,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <Reveal className="wrap section-head">
             <span className="eyebrow">{t.services.eyebrow}</span>
             <h2 id="services-title" className="h2">
-              <SplitHeading h={t.services.h} accent={t.services.hAccent} />
+              {t.services.h} <span className="accent">{t.services.hAccent}</span>
             </h2>
             <p className="muted narrow">{t.services.sub}</p>
           </Reveal>
@@ -150,7 +122,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <Reveal className="wrap section-head">
             <span className="eyebrow">{t.why.eyebrow}</span>
             <h2 id="why-title" className="h2">
-              <SplitHeading h={t.why.h} accent={t.why.hAccent} />
+              {t.why.h} <span className="accent">{t.why.hAccent}</span>
             </h2>
           </Reveal>
           <ul className="wrap promises">
@@ -173,7 +145,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             <Reveal className="section-head faq-head">
               <span className="eyebrow">{t.faq.eyebrow}</span>
               <h2 id="faq-title" className="h2">
-                <SplitHeading h={t.faq.h} accent={t.faq.hAccent} />
+                {t.faq.h} <span className="accent">{t.faq.hAccent}</span>
               </h2>
               <p className="muted">
                 {t.faq.other}{" "}
@@ -209,7 +181,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <Reveal className="wrap cta-inner">
             <span className="eyebrow">{t.cta.eyebrow}</span>
             <h2 id="contact-title" className="cta-title">
-              <SplitHeading h={t.cta.h} />
+              {t.cta.h}
             </h2>
             <p className="cta-lead">{t.cta.lead}</p>
             <div className="row-wrap center-row">
@@ -223,7 +195,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </Reveal>
         </section>
       </main>
-      <JetLayer />
 
       <footer className="footer">
         <div className="wrap footer-grid">

@@ -6,7 +6,6 @@ import { hasLocale, locales, localeTags } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { alternatesFor, absolute, href } from "@/lib/routes";
 import { PreferenceSync } from "@/components/PreferenceSync";
-import { MotionEffects } from "@/components/MotionEffects";
 import "../globals.css";
 
 const sans = Geist({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
@@ -101,7 +100,6 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       <body>
         <div className="glass-bg" aria-hidden="true" />
         <PreferenceSync locale={lang} />
-        <MotionEffects />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         {children}
       </body>
