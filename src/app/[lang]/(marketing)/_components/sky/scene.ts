@@ -625,7 +625,7 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
         r.rotateY(0.85);
       }
       ringUniforms[i].uK.value = k;
-      const s = (0.8 + Math.pow(k, 0.6) * 9) * (m ? 0.7 : 1);
+      const s = (0.6 + Math.pow(k, 0.55) * 4.8) * fit;
       r.scale.set(s, s, s);
     });
 
