@@ -3258,7 +3258,7 @@ svg.footer-word text {
   z-index: -1;
   pointer-events: none;
   background:
-    linear-gradient(90deg, color-mix(in srgb, var(--bg) 70%, transparent) 0%, color-mix(in srgb, var(--bg) 25%, transparent) 42%, transparent 62%),
+    linear-gradient(90deg, color-mix(in srgb, var(--bg) 55%, transparent) 0%, color-mix(in srgb, var(--bg) 18%, transparent) 40%, transparent 58%),
     linear-gradient(180deg, transparent 78%, var(--bg) 100%);
 }
 .sky-copy {

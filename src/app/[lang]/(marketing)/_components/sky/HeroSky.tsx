@@ -59,8 +59,12 @@ export function HeroSky({ children, after, label, hint }: { children: ReactNode;
     let cancelled = false;
     const boot = () =>
       import("./scene")
-        .then(({ createSky }) =>
-          createSky(el, {
+        .then(({ createSky, TUNE }) => {
+          // Live composition tuning on preview builds: add ?tune to the URL.
+          if (location.search.includes("tune") && !location.hostname.endsWith("machonelabs.com")) {
+            (window as unknown as { __sky: typeof TUNE }).__sky = TUNE;
+          }
+          return createSky(el, {
             reduced,
             getProgress: () => progress.current,
             onBoom: () => {
@@ -70,8 +74,8 @@ export function HeroSky({ children, after, label, hint }: { children: ReactNode;
               void f.offsetWidth; // restart the animation
               f.classList.add("go");
             },
-          }),
-        )
+          });
+        })
         .then((d) => {
           if (cancelled) d();
           else {

@@ -45,6 +45,21 @@ const PALETTES: Record<"light" | "dark", Palette> = {
 };
 const SUN_DIR = new THREE.Vector3(0.62, 0.16, -0.77).normalize();
 
+/** Composition knobs (exported so they can be tuned live in a harness). */
+export const TUNE = {
+  camY: 1.9,
+  camZ: 10,
+  lookY: 0.3,
+  yaw: -0.68,
+  jetX: 0.5, // fraction of the visible half-width
+  jetY: 0.15,
+  jetFit: 5.4, // visible half-width that fits the jet at scale 1
+  exposure: 1.05,
+  cloudAlpha: 1,
+  fogNear: 14,
+  fogFar: 120,
+};
+
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a: number, b: number, x: number) => {
   const t = clamp((x - a) / (b - a));
@@ -133,7 +148,7 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
   const metal = new THREE.MeshStandardMaterial({ color: 0xc7cdd6, metalness: 0.72, roughness: 0.3 });
   const darkMetal = new THREE.MeshStandardMaterial({ color: 0x252a33, metalness: 0.65, roughness: 0.42, side: THREE.DoubleSide });
   const accent = new THREE.MeshStandardMaterial({ color: ACCENT, metalness: 0.35, roughness: 0.36 });
-  const canopyMat = new THREE.MeshPhysicalMaterial({ color: 0x8a6526, metalness: 0.9, roughness: 0.07, clearcoat: 1, clearcoatRoughness: 0.04 });
+  const canopyMat = new THREE.MeshPhysicalMaterial({ color: 0xb48a3c, metalness: 0.65, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.04 });
 
   const jet = new THREE.Group();
   const body = new THREE.LatheGeometry(
@@ -156,9 +171,9 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
   jet.add(new THREE.Mesh(body, metal));
 
   const canopy = new THREE.SphereGeometry(1, 40, 20);
-  canopy.scale(0.62, 0.2, 0.19);
+  canopy.scale(0.5, 0.17, 0.16);
   const canopyMesh = new THREE.Mesh(canopy, canopyMat);
-  canopyMesh.position.set(1.05, 0.19, 0);
+  canopyMesh.position.set(1.0, 0.18, 0);
   jet.add(canopyMesh);
 
   const extrude = (shape: THREE.Shape, depth: number) => {
@@ -194,10 +209,10 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
     jet.add(f);
   }
 
-  const intake = new THREE.BoxGeometry(0.85, 0.24, 0.14);
+  const intake = new THREE.BoxGeometry(0.7, 0.18, 0.09);
   for (const side of [1, -1]) {
-    const m = new THREE.Mesh(intake, darkMetal);
-    m.position.set(0.15, -0.06, 0.31 * side);
+    const m = new THREE.Mesh(intake, metal);
+    m.position.set(0.15, -0.08, 0.3 * side);
     jet.add(m);
   }
 
@@ -360,6 +375,8 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
     uShade: { value: new THREE.Color() },
     uFog: { value: new THREE.Color() },
     uSunDir: { value: SUN_DIR.clone() },
+    uAlpha: { value: 1 },
+    uFogRange: { value: new THREE.Vector2(14, 120) },
   };
   const clouds = new THREE.Mesh(
     cloudGeo,
@@ -369,7 +386,7 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
       depthWrite: false,
       vertexShader: /* glsl */ `
         attribute vec3 iOffset; attribute float iScale; attribute float iSeed;
-        uniform float uTravel; uniform float uStretch; uniform vec3 uCamRight; uniform vec3 uCamUp;
+        uniform float uTravel; uniform float uStretch; uniform vec3 uCamRight; uniform vec3 uCamUp; uniform vec2 uFogRange;
         varying vec2 vUv; varying float vSeed; varying float vY; varying float vFog; varying float vEdge; varying float vSunSide;
         void main() {
           vec3 p = iOffset;
@@ -379,22 +396,21 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
           vUv = uv; vSeed = iSeed; vY = position.y;
           vEdge = smoothstep(span * 0.5, span * 0.4, abs(p.x));
           vec4 mv = viewMatrix * vec4(w, 1.0);
-          vFog = smoothstep(14.0, 120.0, -mv.z);
+          vFog = smoothstep(uFogRange.x, uFogRange.y, -mv.z);
           vSunSide = clamp(p.x / (span * 0.5), -1.0, 1.0);
           gl_Position = projectionMatrix * mv;
         }`,
       fragmentShader: /* glsl */ `
-        uniform sampler2D uTex; uniform vec3 uLit; uniform vec3 uShade; uniform vec3 uFog;
+        uniform sampler2D uTex; uniform vec3 uLit; uniform vec3 uShade; uniform vec3 uFog; uniform float uAlpha;
         varying vec2 vUv; varying float vSeed; varying float vY; varying float vFog; varying float vEdge; varying float vSunSide;
         void main() {
-          float ang = vSeed * 6.2831;
-          vec2 c = vUv - 0.5;
-          vec2 uv = vec2(c.x * cos(ang) - c.y * sin(ang), c.x * sin(ang) + c.y * cos(ang)) + 0.5;
-          float a = texture2D(uTex, uv).a;
-          float light = smoothstep(-0.45, 0.4, vY) * 0.85 + 0.15 + vSunSide * 0.08;
-          vec3 col = mix(uShade, uLit, clamp(light, 0.0, 1.0));
-          col = mix(col, uFog, vFog * 0.85);
-          gl_FragColor = vec4(col, a * vEdge * 0.92);
+          // Mirror some puffs so the sea never repeats; light always comes from above.
+          vec2 uv = vec2(vSeed > 0.5 ? 1.0 - vUv.x : vUv.x, vUv.y);
+          vec4 tex = texture2D(uTex, uv);
+          float light = clamp(tex.r * 0.85 + smoothstep(-0.5, 0.5, vY) * 0.25 + vSunSide * 0.06, 0.0, 1.0);
+          vec3 col = mix(uShade, uLit, light);
+          col = mix(col, uFog, vFog * 0.9);
+          gl_FragColor = vec4(col, tex.a * vEdge * uAlpha);
           #include <colorspace_fragment>
         }`,
     }),
@@ -522,36 +538,45 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
     // Camera
     const m = isMobile;
     const shake = (smooth(0.32, 0.5, p) * (1 - smooth(0.5, 0.58, p)) + (boomAge < 0.5 ? (0.5 - boomAge) * 0.6 : 0)) * 0.035;
+    const camZ = m ? TUNE.camZ + 3 : TUNE.camZ;
     camera.position.set(
-      lerp(0, m ? 0 : 0.6, smooth(0.15, 0.5, p)) + Math.sin(time * 0.037) * shake * 4,
-      (m ? 0.9 : 1.25) + Math.sin(time * 0.051) * shake * 3,
-      m ? 13 : lerp(10, 8.6, smooth(0.15, 0.5, p)),
+      Math.sin(time * 0.037) * shake * 4,
+      (m ? TUNE.camY - 0.6 : TUNE.camY) + Math.sin(time * 0.051) * shake * 3,
+      lerp(camZ, camZ - 1.4, smooth(0.15, 0.5, p)),
     );
-    look.set(lerp(0, 0.8, smooth(0.5, 0.9, p)), m ? -0.4 : 0.3, 0);
+    look.set(lerp(0, 1, smooth(0.5, 0.9, p)), m ? TUNE.lookY - 0.7 : TUNE.lookY, 0);
     camera.lookAt(look);
     camera.updateMatrixWorld();
     camRight.setFromMatrixColumn(camera.matrixWorld, 0);
     camUp.set(0, 1, 0);
     cloudUniforms.uCamRight.value.copy(camRight);
     cloudUniforms.uCamUp.value.copy(camUp);
+    renderer.toneMappingExposure = TUNE.exposure;
+    cloudUniforms.uAlpha.value = TUNE.cloudAlpha;
+    cloudUniforms.uFogRange.value.set(TUNE.fogNear, TUNE.fogFar);
 
-    // Jet path: cruise (right of the headline) → centre stage → streak off toward the sun.
+    // Visible half-size of the frame at the jet's depth, so it fits any screen.
+    const hh = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camZ;
+    const hw = hh * camera.aspect;
+    const fit = clamp(hw / TUNE.jetFit, 0.42, 1.05);
+
+    // Jet path: cruise (beside the headline) → centre stage → streak off toward the sun.
     const t = time / 1000;
     const bob = opts.reduced ? 0 : Math.sin(t * 0.9) * 0.05;
     const toCentre = smooth(0.14, 0.48, p);
     const away = Math.pow(smooth(0.52, 0.88, p), 2.2);
-    const cruise = m ? { x: 0.2, y: -1.9, z: 0 } : { x: 2.35, y: 0.25, z: 0 };
-    const centre = m ? { x: 0, y: -0.5, z: 0.8 } : { x: 1.0, y: 0.3, z: 1.2 };
-    const far = { x: 26, y: 6.5, z: -70 };
+    const cruise = m ? { x: 0.05 * hw, y: -0.52 * hh, z: 0 } : { x: TUNE.jetX * hw, y: TUNE.jetY, z: 0 };
+    const centre = m ? { x: 0, y: -0.15 * hh, z: 1 } : { x: 0.18 * hw, y: TUNE.jetY + 0.1, z: 1.2 };
+    const far = { x: 30, y: 7, z: -80 };
     jet.position.set(
       lerp(lerp(cruise.x, centre.x, toCentre), far.x, away),
       lerp(lerp(cruise.y, centre.y, toCentre), far.y, away) + bob,
       lerp(lerp(cruise.z, centre.z, toCentre), far.z, away),
     );
-    jet.scale.setScalar(m ? lerp(0.62, 0.75, toCentre) : 1);
+    jet.scale.setScalar(fit * lerp(1, 1.12, toCentre));
     jet.rotation.set(
       0.06 + Math.sin(t * 0.7) * 0.03 * (opts.reduced ? 0 : 1),
-      lerp(-0.5, -0.32, toCentre) + away * 0.35,
+      lerp(TUNE.yaw, TUNE.yaw + 0.22, toCentre) + away * 0.5,
       0.05 + away * 0.12,
     );
     jet.updateMatrixWorld();
@@ -636,29 +661,45 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
   };
 }
 
-/** Soft, lumpy cloud puff drawn once on a 2D canvas. */
+/**
+ * Cumulus puff drawn once on a 2D canvas. Alpha = coverage, red = how lit
+ * each pixel is (sun from the upper right), so billboards read as 3D lumps.
+ */
 function makeCloudTexture() {
   const size = 256;
   const c = document.createElement("canvas");
   c.width = c.height = size;
   const ctx = c.getContext("2d")!;
   const r = rng(42);
-  for (let i = 0; i < 26; i++) {
-    const x = size * (0.22 + r() * 0.56);
-    const y = size * (0.36 + r() * 0.34);
-    const rad = size * (0.09 + r() * 0.16);
-    const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
-    g.addColorStop(0, "rgba(255,255,255,0.55)");
-    g.addColorStop(0.6, "rgba(255,255,255,0.22)");
-    g.addColorStop(1, "rgba(255,255,255,0)");
+  const puffs = Array.from({ length: 22 }, () => {
+    const x = size * (0.2 + r() * 0.6);
+    const base = size * 0.66;
+    const spread = 1 - Math.abs(x / size - 0.5) * 1.6; // taller in the middle
+    const y = base - r() * size * 0.3 * Math.max(0.2, spread);
+    const rad = size * (0.08 + r() * 0.12) * (0.6 + spread * 0.5);
+    return { x, y, rad };
+  }).sort((a, b) => b.y - a.y); // lowest first, tops drawn last
+  for (const { x, y, rad } of puffs) {
+    const g = ctx.createRadialGradient(x + rad * 0.3, y - rad * 0.45, rad * 0.05, x, y, rad);
+    g.addColorStop(0, "rgba(255,255,255,1)");
+    g.addColorStop(0.5, "rgba(214,214,214,1)");
+    g.addColorStop(0.82, "rgba(150,150,150,0.85)");
+    g.addColorStop(1, "rgba(120,120,120,0)");
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(x, y, rad, 0, Math.PI * 2);
     ctx.fill();
   }
-  // Fade the edges so no square ever shows.
+  // Flat, shaded base like real cumulus.
+  const base = ctx.createLinearGradient(0, size * 0.62, 0, size * 0.8);
+  base.addColorStop(0, "rgba(0,0,0,0)");
+  base.addColorStop(1, "rgba(0,0,0,1)");
+  ctx.globalCompositeOperation = "destination-out";
+  ctx.fillStyle = base;
+  ctx.fillRect(0, size * 0.62, size, size * 0.38);
+  // Soft outer edge so no square ever shows.
   ctx.globalCompositeOperation = "destination-in";
-  const edge = ctx.createRadialGradient(size / 2, size / 2, size * 0.2, size / 2, size / 2, size / 2);
+  const edge = ctx.createRadialGradient(size / 2, size / 2, size * 0.32, size / 2, size / 2, size / 2);
   edge.addColorStop(0, "rgba(0,0,0,1)");
   edge.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = edge;
