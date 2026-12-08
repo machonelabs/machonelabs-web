@@ -4375,3 +4375,8 @@ html:not(.paged) .page-index .pi-num {
 .page-index .pi-num {
   font-size: clamp(64px, 6.4vw, 108px);
 }
+.beats .beat {
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
