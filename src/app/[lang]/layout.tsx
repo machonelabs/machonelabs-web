@@ -9,7 +9,8 @@ import { PreferenceSync } from "@/components/PreferenceSync";
 import { pagedScript } from "@/lib/paged";
 import "../globals.css";
 
-const GTM_ID = "GTM-5CWMWX87";
+// Google Tag Manager runs on the production site only (not previews or local dev).
+const GTM_ID = process.env.VERCEL_ENV === "production" ? "GTM-5CWMWX87" : null;
 const sans = Geist({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 // Page counter: tall, boxy digits with a slashed zero (OpenType "zero").
@@ -98,13 +99,17 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   return (
     <html lang={localeTags[lang].hreflang} className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
-        {/* Google Tag Manager (container GTM-5CWMWX87) */}
-        <script async src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());",
-          }}
-        />
+        {GTM_ID && (
+          <>
+            {/* Google Tag Manager */}
+            <script async src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} />
+            <script
+              dangerouslySetInnerHTML={{
+                __html: "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());",
+              }}
+            />
+          </>
+        )}
         <script dangerouslySetInnerHTML={{ __html: themeScript + pagedScript }} />
       </head>
       <body>

@@ -1,18 +1,19 @@
 import type { NextConfig } from "next";
 
 const isProd = process.env.VERCEL_ENV === "production";
+// Google Tag Manager is production-only, so only production allows its Google hosts.
+const gtm = (hosts: string) => (isProd ? ` ${hosts}` : "");
 
 // Content Security Policy. Next.js needs inline scripts for hydration and our theme/JSON-LD tags.
-// Google Tag Manager (and the GA4 tags it loads) needs its Google hosts.
 // Vercel preview deployments also inject the Vercel toolbar from vercel.live.
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' https://*.googletagmanager.com${isProd ? "" : " https://vercel.live"}`,
+  `script-src 'self' 'unsafe-inline'${gtm("https://*.googletagmanager.com")}${isProd ? "" : " https://vercel.live"}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://images.unsplash.com https://vercel.com https://vercel.live https://*.google-analytics.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com",
+  `img-src 'self' data: blob: https://images.unsplash.com https://vercel.com https://vercel.live${gtm("https://*.google-analytics.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com")}`,
   "font-src 'self' data:",
-  `connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com${isProd ? "" : " https://vercel.live wss://ws-us3.pusher.com"}`,
-  `frame-src https://*.googletagmanager.com${isProd ? "" : " https://vercel.live"}`,
+  `connect-src 'self'${gtm("https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com")}${isProd ? "" : " https://vercel.live wss://ws-us3.pusher.com"}`,
+  `frame-src ${isProd ? "https://*.googletagmanager.com" : "https://vercel.live"}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self' mailto:",
