@@ -6,6 +6,41 @@ import { fillScrub, playScrub, resetScrub, setPagedScrub } from "./scrub";
 
 type UI = { scroll: string; next: string; top: string; page: string; nav: string };
 
+/**
+ * Box digits for the page number: drawn on a 60×100 grid from square-cornered
+ * bars, so every number is a crisp rectangle; the zero carries a slash.
+ */
+const BAR = 14;
+const R = {
+  top: [0, 0, 60, BAR],
+  mid: [0, 43, 60, BAR],
+  bot: [0, 100 - BAR, 60, BAR],
+  lu: [0, 0, BAR, 57],
+  ll: [0, 43, BAR, 57],
+  ru: [60 - BAR, 0, BAR, 57],
+  rl: [60 - BAR, 43, BAR, 57],
+} as const;
+const rect = ([x, y, w, h]: readonly number[]) => `M${x} ${y}h${w}v${h}h${-w}Z`;
+const DIGITS: string[] = [
+  [R.top, R.bot, R.lu, R.ll, R.ru, R.rl].map(rect).join("") + "M41 11.8L51 16.2L19 88.2L9 83.8Z",
+  [[23, 0, BAR, 100], [9, 0, 20, BAR], [9, 100 - BAR, 42, BAR]].map(rect).join(""),
+  [R.top, R.ru, R.mid, R.ll, R.bot].map(rect).join(""),
+  [R.top, R.mid, R.bot, R.ru, R.rl].map(rect).join(""),
+  [R.lu, R.mid, R.ru, R.rl].map(rect).join(""),
+  [R.top, R.lu, R.mid, R.rl, R.bot].map(rect).join(""),
+  [R.top, R.lu, R.ll, R.mid, R.rl, R.bot].map(rect).join(""),
+  [R.top, R.ru, R.rl].map(rect).join(""),
+  [R.top, R.mid, R.bot, R.lu, R.ll, R.ru, R.rl].map(rect).join(""),
+  [R.top, R.lu, R.mid, R.ru, R.rl, R.bot].map(rect).join(""),
+];
+function BoxDigit({ n }: { n: number }) {
+  return (
+    <svg className="box-digit" viewBox="0 0 60 100" aria-hidden="true" focusable="false">
+      <path d={DIGITS[n]} fill="currentColor" />
+    </svg>
+  );
+}
+
 const PAGE_MS = 820; // page slide
 
 /** Blocks that play in, one after another, when a page arrives from below. */
@@ -363,7 +398,9 @@ export function Pager({ children, ui }: { children: ReactNode; ui: UI }) {
             <span key={k} className="pi-digit">
               <span className="pi-strip" style={{ transform: `translateY(${-d * 10}%)` }}>
                 {Array.from({ length: 10 }, (_, n) => (
-                  <span key={n}>{n}</span>
+                  <span key={n}>
+                    <BoxDigit n={n} />
+                  </span>
                 ))}
               </span>
             </span>

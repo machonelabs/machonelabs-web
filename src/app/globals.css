@@ -5393,3 +5393,31 @@ html:not(.paged) .page-index {
 .sky-canvas.is-dragging {
   cursor: grabbing;
 }
+
+/* Page numbers: square-cornered box digits (SVG), slashed zero */
+.page-index .pi-num {
+  transform: none;
+  margin-top: 0;
+  letter-spacing: 0;
+  gap: 0.1em;
+  display: inline-flex;
+}
+.page-index .pi-digit,
+.page-index .pi-strip span {
+  height: 1em;
+  line-height: 1;
+}
+.page-index .pi-digit {
+  clip-path: none;
+  overflow: hidden;
+  margin: 0;
+}
+.page-index .pi-strip span {
+  display: flex;
+  align-items: flex-end;
+}
+.box-digit {
+  display: block;
+  height: 1em;
+  width: 0.6em;
+}
