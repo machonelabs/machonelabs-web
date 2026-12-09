@@ -5114,3 +5114,12 @@ html:not(.paged) .pages > .page {
   max-height: none;
   white-space: nowrap;
 }
+/* Dash-drawn lines must scale with their SVG so pathLength stays exact */
+.finale-trail,
+.flight-track,
+.flight-progress {
+  vector-effect: none;
+}
+.finale-trail {
+  stroke-width: 2;
+}
