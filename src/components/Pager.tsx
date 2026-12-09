@@ -18,7 +18,6 @@ const PLAY_IN = [
   ".bento > *",
   ".calc",
   ".flight-map",
-  ".flight-steps > li",
   ".ba-head",
   ".ba-row",
   ".promises > li",

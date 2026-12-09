@@ -4982,3 +4982,87 @@ html:not(.paged) .pages > .page {
 .finale .footer .wrap.footer-bottom {
   width: 100% !important;
 }
+
+/* =========================================================
+   Flight plan: steps sit around the trail at their waypoints
+   ========================================================= */
+.flight-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 1;
+}
+@media (min-width: 900px) {
+  .flight-map {
+    position: relative;
+    aspect-ratio: 3 / 1;
+  }
+  .flight-map .flight-svg {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+  .flight-map .flight-steps {
+    position: absolute;
+    inset: 0;
+    display: block;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .flight-map .flight-steps > .flight-step,
+  [data-theme="dark"] .flight-map .flight-steps > .flight-step {
+    position: absolute;
+    width: clamp(190px, 17vw, 250px);
+    padding: 0;
+    border: 0;
+    text-align: center;
+  }
+  .flight-map .flight-step.side-above {
+    translate: -50% calc(-100% - 30px);
+  }
+  .flight-map .flight-step.side-below {
+    translate: -50% 30px;
+  }
+  /* connector from the label to its waypoint */
+  .flight-map .flight-step::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    width: 1px;
+    height: 20px;
+    background: var(--line);
+    transition: background 0.5s ease;
+  }
+  .flight-map .flight-step.side-above::after {
+    bottom: -26px;
+  }
+  .flight-map .flight-step.side-below::after {
+    top: -26px;
+  }
+  .flight-map .flight-step.on::after {
+    background: var(--accent);
+  }
+  .flight-map .flight-step h3 {
+    margin: 6px 0 6px;
+    font-size: clamp(17px, 1.4vw, 21px);
+  }
+  .flight-map .flight-step p {
+    margin: 0;
+    font-size: clamp(13px, 1vw, 14.5px);
+    line-height: 1.5;
+  }
+}
+/* The trail takes the full width between the side rails */
+.paged .page .flight-map.wrap {
+  width: calc(100vw - var(--wrap-left) - 120px);
+  max-width: none;
+  padding: 0;
+}
+.paged .flight-sticky {
+  gap: clamp(8px, 2vh, 20px);
+}
+.flight-track,
+.flight-progress {
+  vector-effect: non-scaling-stroke;
+}

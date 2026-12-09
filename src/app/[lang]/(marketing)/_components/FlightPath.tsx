@@ -4,9 +4,18 @@ import { useEffect, useRef, useState } from "react";
 import type { Dict } from "@/i18n/types";
 import { ScrollText } from "@/components/ScrollText";
 
-const AT = [0.06, 0.36, 0.64, 0.92];
+const AT = [0.14, 0.38, 0.62, 0.86];
 
-const PATH = "M20 250 C 160 250, 200 110, 330 130 S 520 270, 640 180 S 820 40, 980 50";
+/** Where each step sits on the trail (viewBox units) and which side its label goes. */
+const WP = [
+  { x: 183, y: 305, side: "above" },
+  { x: 463, y: 154, side: "below" },
+  { x: 761, y: 227, side: "above" },
+  { x: 1035, y: 117, side: "below" },
+] as const;
+const VB = { w: 1200, h: 400 };
+
+const PATH = "M0 330 C 150 330, 210 300, 300 250 S 470 110, 600 150 S 800 300, 920 210 S 1100 40, 1200 40";
 
 export function FlightPath({ t, chapter, statement }: { t: Dict["process"]; chapter?: React.ReactNode; statement?: string }) {
   const STEPS = t.steps.map((s, i) => ({ ...s, at: AT[i] }));
@@ -105,7 +114,7 @@ export function FlightPath({ t, chapter, statement }: { t: Dict["process"]; chap
           <p className="muted narrow">{t.sub}</p>
         </div>
         <div className="wrap flight-map">
-          <svg viewBox="0 0 1000 300" className="flight-svg" aria-hidden="true">
+          <svg viewBox={`0 0 ${VB.w} ${VB.h}`} className="flight-svg" aria-hidden="true" preserveAspectRatio="none">
             <path ref={pathRef} d={PATH} className="flight-track" />
             <path d={PATH} className="flight-progress" pathLength={1} style={{ strokeDashoffset: 1 - p }} />
             {pts.map((pt, i) => {
@@ -122,16 +131,20 @@ export function FlightPath({ t, chapter, statement }: { t: Dict["process"]; chap
               <path d="M16 0 L-12 -10 L-6 0 L-12 10 Z" />
             </g>
           </svg>
+          <ol className="flight-steps">
+            {STEPS.map((st, i) => (
+              <li
+                key={st.title}
+                className={`flight-step side-${WP[i].side} ${p >= st.at - 0.04 ? "on" : ""}`}
+                style={{ left: `${(WP[i].x / VB.w) * 100}%`, top: `${(WP[i].y / VB.h) * 100}%` }}
+              >
+                <span className="tag">{st.tag}</span>
+                <h3>{st.title}</h3>
+                <p>{st.text}</p>
+              </li>
+            ))}
+          </ol>
         </div>
-        <ol className="wrap flight-steps">
-          {STEPS.map((s) => (
-            <li key={s.title} className={`flight-step ${p >= s.at - 0.04 ? "on" : ""}`}>
-              <span className="tag">{s.tag}</span>
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
-            </li>
-          ))}
-        </ol>
       </div>
     </section>
   );
