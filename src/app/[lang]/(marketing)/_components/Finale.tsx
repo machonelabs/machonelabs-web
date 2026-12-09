@@ -51,13 +51,15 @@ export function Finale({ kicker, children }: { kicker: string; children?: React.
           <path d="M18 0 L-14 -9 L-8 0 L-14 9 Z" />
         </g>
       </svg>
-      <p className="finale-kicker">{kicker}</p>
-      <h2 id="finale-title" className="wordmark">
-        <span className="sr-only">Mach One Labs</span>
-        {line("MACH ONE", 0, "wm-solid")}
-        {line("LABS", 8, "wm-outline")}
-      </h2>
-      {children}
+      <div className="wrap finale-inner">
+        <p className="finale-kicker">{kicker}</p>
+        <h2 id="finale-title" className="wordmark">
+          <span className="sr-only">Mach One Labs</span>
+          {line("MACH ONE", 0, "wm-solid")}
+          {line("LABS", 8, "wm-outline")}
+        </h2>
+        {children}
+      </div>
     </section>
   );
 }

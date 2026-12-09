@@ -51,9 +51,9 @@ export const TUNE = {
   camZ: 10,
   lookY: 0.75,
   yaw: -0.8,
-  jetX: 0.38, // fraction of the visible half-width
-  jetY: 0.35,
-  jetFit: 4.6, // visible half-width that fits the jet at scale 1
+  jetX: 0.44, // fraction of the visible half-width
+  jetY: 0.75,
+  jetFit: 5.4, // visible half-width that fits the jet at scale 1
   exposure: 1.05,
   cloudAlpha: 1,
   fogNear: 20,

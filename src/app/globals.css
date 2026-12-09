@@ -4970,3 +4970,15 @@ html:not(.paged) .pages > .page {
     stroke-dashoffset: 0;
   }
 }
+.finale {
+  align-items: stretch;
+}
+.finale-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.finale .footer .wrap.footer-grid,
+.finale .footer .wrap.footer-bottom {
+  width: 100% !important;
+}
