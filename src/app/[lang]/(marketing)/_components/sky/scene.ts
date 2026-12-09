@@ -523,7 +523,7 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
     // Squarer screens: lift the jet into the open sky so it never crosses the copy.
     const narrow = !m && camera.aspect < 1.35;
     const cruise = m
-      ? { x: 0.08 * hw, y: -0.74 * hh, z: 0 }
+      ? { x: 0.62 * hw, y: TUNE.lookY + 0.44 * hh, z: 0 }
       : narrow
         ? { x: 0.24 * hw, y: TUNE.lookY + 0.4 * hh, z: 0 }
         : { x: TUNE.jetX * hw, y: TUNE.jetY, z: 0 };
@@ -535,7 +535,7 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
       lerp(lerp(cruise.z, centre.z, toCentre), far.z, away),
     );
     const pop = Math.min(1, (time - swapAt) / 650);
-    jet.scale.setScalar(fit * (0.82 + 0.18 * (1 - Math.pow(1 - pop, 3))));
+    jet.scale.setScalar(fit * (m ? 0.62 : 1) * (0.82 + 0.18 * (1 - Math.pow(1 - pop, 3))));
     jet.rotation.set(
       0.06 + Math.sin(t * 0.7) * 0.03 * (still ? 0 : 1),
       lerp(TUNE.yaw, TUNE.yaw + 0.22, toCentre) + away * 0.5,
