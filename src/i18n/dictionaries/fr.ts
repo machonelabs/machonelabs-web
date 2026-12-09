@@ -2,7 +2,7 @@ import type { Dict } from "./en";
 
 export const fr: Dict = {
   meta: {
-    title: "Mach One Labs | Sites web, applications, SaaS et IA pour PME",
+    title: "Mach One Labs | Sites web, applications, SaaS et IA · Montréal",
     description:
       "Mach One Labs est un studio logiciel montréalais. Nous concevons, développons et lançons des sites web, des applications, des produits SaaS et des agents IA qui aident les petites entreprises à gagner des clients et à sauver des heures chaque semaine.",
     startTitle: "Démarrer votre projet",

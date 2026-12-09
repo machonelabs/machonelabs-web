@@ -1,0 +1,29 @@
+# Mach One Labs
+
+> Mach One Labs is a software studio in Montreal, Quebec, Canada. A small senior team designs, builds and launches websites, web and mobile apps, SaaS products, AI agents and business automation for small businesses. Work is done in English or French, for clients in Montreal and anywhere else over video calls.
+
+How we work: a free 20-minute call, then a written plan and a fixed-price quote before any work starts; live preview links during the build; testing on real devices; launch and support after. Clients own all code, designs, domains and accounts. We reply within one business day.
+
+Contact: sales@machonelabs.com · https://machonelabs.com/en/start
+
+## Services (English)
+
+- [Website design & development in Montreal](https://machonelabs.com/en/services/website-design-montreal): fast, mobile-first, bilingual websites built to bring in customers.
+- [Web and mobile app development](https://machonelabs.com/en/services/app-development-montreal): booking, ordering, client portals and internal tools.
+- [SaaS development](https://machonelabs.com/en/services/saas-development): from idea to a product people pay for, with subscriptions and accounts.
+- [AI agents for small businesses](https://machonelabs.com/en/services/ai-agents-for-small-business): assistants that answer customers, book appointments and handle back-office work.
+- [Business automation](https://machonelabs.com/en/services/business-automation): connecting forms, spreadsheets, email, CRMs and accounting.
+
+## Services (français)
+
+- [Création de site web à Montréal](https://machonelabs.com/fr/services/creation-site-web-montreal)
+- [Développement d'applications web et mobiles](https://machonelabs.com/fr/services/developpement-application-montreal)
+- [Développement SaaS](https://machonelabs.com/fr/services/developpement-saas)
+- [Agents IA pour les PME](https://machonelabs.com/fr/services/agents-ia-pme)
+- [Automatisation d'entreprise](https://machonelabs.com/fr/services/automatisation-entreprise)
+
+## More
+
+- [Home (English)](https://machonelabs.com/en)
+- [Accueil (français)](https://machonelabs.com/fr)
+- [All services](https://machonelabs.com/en/services)

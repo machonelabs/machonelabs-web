@@ -5,8 +5,10 @@ import { otherLocale } from "@/i18n/config";
 import type { Dict, Locale } from "@/i18n/types";
 import { href } from "@/lib/routes";
 
-export function Header({ t, lang }: { t: Dict; lang: Locale }) {
+/** `otherHref`: the same page in the other language (defaults to its homepage). */
+export function Header({ t, lang, otherHref }: { t: Dict; lang: Locale; otherHref?: string }) {
   const other = otherLocale(lang);
+  const switchTo = otherHref ?? href(other);
   const links = [
     { href: href(lang, "home", "services"), label: t.nav.services },
     { href: href(lang, "home", "process"), label: t.nav.process },
@@ -32,7 +34,7 @@ export function Header({ t, lang }: { t: Dict; lang: Locale }) {
             <i aria-hidden="true" />
             {t.nav.status}
           </span>
-          <a href={href(other)} className="lang-switch" hrefLang={other} aria-label={t.nav.lang}>
+          <a href={switchTo} className="lang-switch" hrefLang={other} aria-label={t.nav.lang}>
             <span className={lang === "en" ? "on" : ""}>EN</span>
             <span className={lang === "fr" ? "on" : ""}>FR</span>
           </a>
@@ -52,7 +54,7 @@ export function Header({ t, lang }: { t: Dict; lang: Locale }) {
                   {l.label}
                 </a>
               ))}
-              <a href={href(other)} hrefLang={other}>
+              <a href={switchTo} hrefLang={other}>
                 {t.nav.lang}
               </a>
               <Link href={href(lang, "start")} className="btn btn-dark">

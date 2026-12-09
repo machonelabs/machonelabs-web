@@ -1,6 +1,6 @@
 export const en = {
   meta: {
-    title: "Mach One Labs | Websites, apps, SaaS and AI for small businesses",
+    title: "Mach One Labs | Web design, apps, SaaS & AI · Montreal",
     description:
       "Mach One Labs is a Montreal software studio. We design, build and launch websites, apps, SaaS products and AI agents that help small businesses win more customers and save hours every week.",
     startTitle: "Start your project",

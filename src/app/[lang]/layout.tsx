@@ -61,6 +61,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
       googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
     },
     category: "technology",
+    // Search Console "HTML tag" verification, if you use it: set GOOGLE_SITE_VERIFICATION in Vercel.
+    ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
   };
 }
 
@@ -81,19 +83,39 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   if (!hasLocale(lang)) notFound();
   const t = await getDictionary(lang);
 
+  const org = `${site.url}/#organization`;
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "ProfessionalService",
-    name: site.name,
-    url: site.url,
-    logo: `${site.url}/logo.png`,
-    image: `${site.url}/opengraph-image.png`,
-    email: site.email,
-    description: t.meta.description,
-    areaServed: "Worldwide",
-    availableLanguage: ["English", "French"],
-    address: { "@type": "PostalAddress", addressLocality: "Montreal", addressRegion: "QC", addressCountry: "CA" },
-    sameAs: site.socials.filter((s) => s.href.startsWith("http")).map((s) => s.href),
+    "@graph": [
+      {
+        "@type": "ProfessionalService",
+        "@id": org,
+        name: site.name,
+        url: site.url,
+        logo: { "@type": "ImageObject", url: `${site.url}/logo.png` },
+        image: `${site.url}/opengraph-image.png`,
+        email: site.email,
+        slogan: site.tagline,
+        description: t.meta.description,
+        areaServed: [
+          { "@type": "City", name: "Montreal" },
+          { "@type": "AdministrativeArea", name: "Quebec" },
+          { "@type": "Country", name: "Canada" },
+        ],
+        availableLanguage: ["English", "French"],
+        knowsAbout: ["Web design", "Web development", "Mobile app development", "SaaS development", "AI agents", "Business automation"],
+        address: { "@type": "PostalAddress", addressLocality: "Montreal", addressRegion: "QC", addressCountry: "CA" },
+        sameAs: site.socials.filter((s) => s.href.startsWith("http")).map((s) => s.href),
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${site.url}/#website`,
+        url: site.url,
+        name: site.name,
+        inLanguage: ["en-CA", "fr-CA"],
+        publisher: { "@id": org },
+      },
+    ],
   };
 
   return (

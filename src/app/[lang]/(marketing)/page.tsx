@@ -3,11 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Header } from "@/components/Header";
 import { Reveal } from "@/components/Reveal";
-import { Socials } from "@/components/Socials";
-import { LogoMark } from "@/components/Logo";
-import { hasLocale, localeTags, otherLocale } from "@/i18n/config";
+import { SiteFooter } from "@/components/SiteFooter";
+import { hasLocale, localeTags } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
-import { href } from "@/lib/routes";
+import { absolute, href } from "@/lib/routes";
+import { FOOTER_SERVICE_ORDER, serviceHref } from "@/lib/services";
 import { site } from "@/lib/site";
 import { Bento } from "./_components/Bento";
 import { FlightPath } from "./_components/FlightPath";
@@ -27,7 +27,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   if (!hasLocale(lang)) notFound();
   const t = await getDictionary(lang);
   const start = href(lang, "start");
-  const other = otherLocale(lang);
 
   const faqJsonLd = {
     "@context": "https://schema.org",
@@ -44,9 +43,14 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     "@type": "OfferCatalog",
     name: t.services.eyebrow,
     inLanguage: localeTags[lang].hreflang,
-    itemListElement: t.footer.serviceLinks.map((name) => ({
+    itemListElement: t.footer.serviceLinks.map((name, i) => ({
       "@type": "Offer",
-      itemOffered: { "@type": "Service", name, provider: { "@type": "Organization", name: site.name } },
+      itemOffered: {
+        "@type": "Service",
+        name,
+        url: absolute(serviceHref(lang, FOOTER_SERVICE_ORDER[i])),
+        provider: { "@id": `${site.url}/#organization` },
+      },
     })),
   };
 
@@ -200,47 +204,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </Page>
           <Page label={t.story.pages[9]}>
             <Finale kicker={`${t.hero.l1} ${t.hero.l2}`}>
-          <footer className="footer" role="contentinfo">
-              <div className="wrap footer-grid">
-                <div className="footer-brand">
-                  <Link href={href(lang)} className="brand" aria-label={t.nav.home}>
-                    <LogoMark size={30} />
-                    <span>Mach One Labs</span>
-                  </Link>
-                  <p className="muted">{t.footer.tagline}</p>
-                  <Socials label={t.footer.social} />
-                </div>
-                <nav aria-label={t.footer.services} className="footer-col">
-                  <h2>{t.footer.services}</h2>
-                  {t.footer.serviceLinks.map((s) => (
-                    <a key={s} href="#services">
-                      {s}
-                    </a>
-                  ))}
-                </nav>
-                <nav aria-label={t.footer.company} className="footer-col">
-                  <h2>{t.footer.company}</h2>
-                  <a href="#process">{t.nav.process}</a>
-                  <a href="#why">{t.nav.why}</a>
-                  <a href="#faq">{t.nav.faq}</a>
-                  <Link href={start}>{t.nav.cta}</Link>
-                </nav>
-                <div className="footer-col">
-                  <h2>{t.footer.contact}</h2>
-                  <a href={`mailto:${site.email}`}>{site.email}</a>
-                  <span className="muted">{t.footer.location}</span>
-                  <a href={href(other)} hrefLang={other}>
-                    {t.nav.lang}
-                  </a>
-                </div>
-              </div>
-              <div className="wrap footer-bottom">
-                <span>
-                  © {new Date().getFullYear()} Mach One Labs. {t.footer.rights}
-                </span>
-                <span className="mono">YUL · 45.47°N 73.74°W</span>
-              </div>
-          </footer>
+            <SiteFooter t={t} lang={lang} />
             </Finale>
           </Page>
         </main>
