@@ -5137,3 +5137,99 @@ html:not(.paged) .pages > .page {
 html:not(.paged) .page-index {
   --pi-stretch: 1.3;
 }
+
+/* ---------- Aircraft picker (hero) ---------- */
+.sky-picker {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  margin-top: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  background: color-mix(in srgb, var(--bg) 30%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.sky-picker-label {
+  padding: 0 8px 0 10px;
+  font-family: var(--font-mono), monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ink) 65%, transparent);
+}
+.sky-picker button {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: color-mix(in srgb, var(--ink) 78%, transparent);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+.sky-picker button:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.sky-picker button.is-on {
+  background: var(--ink);
+  color: var(--bg);
+}
+.sky-picker button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .sky-picker {
+    border-radius: 18px;
+  }
+  .sky-picker-label {
+    width: 100%;
+    padding: 6px 10px 2px;
+  }
+}
+
+/* ---------- Page 4: more air between the steps and the trail ---------- */
+@media (min-width: 900px) {
+  .flight-map .flight-step.side-above {
+    translate: -50% calc(-100% - 52px);
+  }
+  .flight-map .flight-step.side-below {
+    translate: -50% 52px;
+  }
+  .flight-map .flight-step::after {
+    height: 38px;
+  }
+  .flight-map .flight-step.side-above::after {
+    bottom: -46px;
+  }
+  .flight-map .flight-step.side-below::after {
+    top: -46px;
+  }
+  .flight-map .flight-step:last-child.side-below {
+    translate: -42% 100px;
+  }
+  .flight-map .flight-step:last-child.side-below::after {
+    top: -94px;
+    height: 86px;
+  }
+  /* room above and below the trail for the labels */
+  .paged .page .flight-map.wrap {
+    margin-block: 120px 150px;
+  }
+}
+
+/* ---------- Page number: real font size instead of a stretch ---------- */
+:root {
+  --pi-size: clamp(112px, 11vw, 190px);
+}
+.page-index .pi-num {
+  transform: none;
+  margin-top: 0;
+}

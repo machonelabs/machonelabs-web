@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AIRCRAFT, AIRCRAFT_KEY, isAircraft, type AircraftKind } from "./aircraft-list";
 
 type After = { kicker: string; title: string; text: string };
 
@@ -25,12 +26,50 @@ function hasGpu() {
  * the follow-up line. three.js loads right after the page becomes interactive;
  * until then (and without WebGL) a painted sky gradient stands in.
  */
-export function HeroSky({ children, after, label, hint }: { children: ReactNode; after: After; label: string; hint: string }) {
+export function HeroSky({
+  children,
+  after,
+  label,
+  hint,
+  aircraftLabel,
+}: {
+  children: ReactNode;
+  after: After;
+  label: string;
+  hint: string;
+  aircraftLabel: string;
+}) {
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const flash = useRef<HTMLDivElement>(null);
   const progress = useRef(0);
+  const [aircraft, setAircraftState] = useState<AircraftKind>("raptor");
+  const sceneApi = useRef<{ setAircraft: (k: AircraftKind) => void } | null>(null);
+  const initialAircraft = useRef<AircraftKind>("raptor");
+
+  // Remember the visitor's aircraft between visits.
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(AIRCRAFT_KEY);
+      if (isAircraft(saved)) {
+        initialAircraft.current = saved;
+        setAircraftState(saved);
+        sceneApi.current?.setAircraft(saved);
+      }
+    } catch {
+      /* storage unavailable */
+    }
+  }, []);
+  const chooseAircraft = (k: AircraftKind) => {
+    setAircraftState(k);
+    sceneApi.current?.setAircraft(k);
+    try {
+      localStorage.setItem(AIRCRAFT_KEY, k);
+    } catch {
+      /* storage unavailable */
+    }
+  };
 
   // Scroll progress → CSS variable (text fades) + ref (3D scene).
   useEffect(() => {
@@ -118,6 +157,7 @@ export function HeroSky({ children, after, label, hint }: { children: ReactNode;
           }
           return createSky(el, {
             reduced,
+            aircraft: initialAircraft.current,
             getProgress: () => progress.current,
             onBoom: () => {
               const f = flash.current;
@@ -128,10 +168,11 @@ export function HeroSky({ children, after, label, hint }: { children: ReactNode;
             },
           });
         })
-        .then(({ dispose: d, still }) => {
+        .then(({ dispose: d, still, setAircraft }) => {
           if (cancelled) d();
           else {
             dispose = d;
+            sceneApi.current = { setAircraft };
             el.classList.add("is-ready");
             // Without a GPU the sky is a still image, so drop the scroll pinning.
             if (still && !reduced) section.current?.setAttribute("data-still", "");
@@ -156,7 +197,26 @@ export function HeroSky({ children, after, label, hint }: { children: ReactNode;
         <canvas ref={canvas} className="sky-canvas" role="img" aria-label={label} />
         <div ref={flash} className="sky-flash" aria-hidden="true" />
         <div className="sky-scrim" aria-hidden="true" />
-        <div className="wrap sky-copy">{children}</div>
+        <div className="wrap sky-copy">
+          {children}
+          <div className="sky-picker" role="radiogroup" aria-label={aircraftLabel}>
+          <span className="sky-picker-label" aria-hidden="true">
+            {aircraftLabel}
+          </span>
+          {AIRCRAFT.map((a) => (
+            <button
+              key={a.id}
+              type="button"
+              role="radio"
+              aria-checked={aircraft === a.id}
+              className={aircraft === a.id ? "is-on" : ""}
+              onClick={() => chooseAircraft(a.id)}
+            >
+              {a.name}
+            </button>
+          ))}
+        </div>
+        </div>
         <div className="wrap sky-after">
           <p className="sky-kicker">{after.kicker}</p>
           <p className="sky-after-title">{after.title}</p>

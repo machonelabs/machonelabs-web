@@ -31,6 +31,7 @@ export const fr: Dict = {
     trust: ["Appel gratuit de 20 min", "Soumission à prix fixe", "Réponse en 1 jour ouvrable"],
     alt: "Un avion à réaction qui franchit le mur du son au-dessus d'une mer de nuages",
     scroll: "Défilez pour franchir le mur",
+    aircraft: "Appareil",
     afterKicker: "Mach 1",
     afterTitle: "Lancez en semaines, pas en mois.",
     afterText: "Une petite équipe d'expérience qui avance vite sans négliger les détails. Vous savez toujours la suite.",

@@ -63,6 +63,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             <HeroSky
               label={t.hero.alt}
               hint={t.hero.scroll}
+              aircraftLabel={t.hero.aircraft}
               after={{ kicker: t.hero.afterKicker, title: t.hero.afterTitle, text: t.hero.afterText }}
             >
               <span className="eyebrow">{t.hero.eyebrow}</span>

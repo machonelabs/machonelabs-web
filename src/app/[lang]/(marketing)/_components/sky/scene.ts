@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { buildAircraft } from "./aircraft";
+import type { AircraftKind } from "./aircraft-list";
 
 /**
  * Hero scene: a jet cruising over a sea of clouds.
@@ -83,12 +85,13 @@ function rng(seed: number) {
 const yieldToMain = () => new Promise<void>((r) => setTimeout(r, 0));
 
 export type SkyOptions = {
+  aircraft?: AircraftKind;
   getProgress: () => number;
   onBoom: () => void;
   reduced: boolean;
 };
 
-export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Promise<{ dispose: () => void; still: boolean }> {
+export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Promise<{ dispose: () => void; still: boolean; setAircraft: (k: AircraftKind) => void }> {
   const mobileQuery = window.matchMedia("(max-width: 760px)");
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobileQuery.matches ? 1.5 : 1.75));
@@ -152,91 +155,11 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
 
   await yieldToMain();
 
-  // ---------- Jet ----------
-  const metal = new THREE.MeshStandardMaterial({ color: 0xaab1bb, metalness: 0.82, roughness: 0.34 });
-  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x252a33, metalness: 0.65, roughness: 0.42, side: THREE.DoubleSide });
-  const accent = new THREE.MeshStandardMaterial({ color: ACCENT, metalness: 0.3, roughness: 0.4 });
-  const graphite = new THREE.MeshStandardMaterial({ color: 0x3b414b, metalness: 0.75, roughness: 0.38 });
-  const canopyMat = new THREE.MeshPhysicalMaterial({ color: 0xb48a3c, metalness: 0.65, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.04 });
-
+  // ---------- Aircraft ----------
   const jet = new THREE.Group();
-  const body = new THREE.LatheGeometry(
-    [
-      [0, 2.3],
-      [0.05, 2.15],
-      [0.13, 1.86],
-      [0.22, 1.42],
-      [0.3, 0.82],
-      [0.34, 0.2],
-      [0.35, -0.6],
-      [0.33, -1.3],
-      [0.29, -1.75],
-      [0.27, -1.92],
-    ].map(([r, y]) => new THREE.Vector2(r, y)),
-    48,
-  );
-  body.rotateZ(-Math.PI / 2);
-  body.scale(1, 0.86, 1);
-  jet.add(new THREE.Mesh(body, metal));
-
-  const canopy = new THREE.SphereGeometry(1, 40, 20);
-  canopy.scale(0.5, 0.17, 0.16);
-  const canopyMesh = new THREE.Mesh(canopy, canopyMat);
-  canopyMesh.position.set(1.0, 0.18, 0);
-  jet.add(canopyMesh);
-
-  const extrude = (shape: THREE.Shape, depth: number) => {
-    const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.025, bevelSegments: 2, curveSegments: 1 });
-    g.translate(0, 0, -depth / 2);
-    return g;
-  };
-  const shape = (pts: number[][]) => {
-    const s = new THREE.Shape();
-    s.moveTo(pts[0][0], pts[0][1]);
-    for (const [x, y] of pts.slice(1)) s.lineTo(x, y);
-    s.closePath();
-    return s;
-  };
-
-  const wing = extrude(shape([[0.75, 0], [-0.85, 1.85], [-1.25, 1.85], [-1.45, 0.4], [-1.45, -0.4], [-1.25, -1.85], [-0.85, -1.85]]), 0.05);
-  wing.rotateX(-Math.PI / 2);
-  const wingMesh = new THREE.Mesh(wing, metal);
-  wingMesh.position.y = -0.07;
-  jet.add(wingMesh);
-
-  const tailPlane = extrude(shape([[-1.38, 0], [-1.86, 0.92], [-2.06, 0.92], [-2.02, 0], [-2.06, -0.92], [-1.86, -0.92]]), 0.04);
-  tailPlane.rotateX(-Math.PI / 2);
-  const tailMesh = new THREE.Mesh(tailPlane, metal);
-  tailMesh.position.y = -0.03;
-  jet.add(tailMesh);
-
-  const fin = extrude(shape([[-1.15, 0], [-1.72, 0.84], [-1.96, 0.84], [-1.98, 0]]), 0.04);
-  const finTip = extrude(shape([[-1.72, 0.84], [-1.8, 0.96], [-2.02, 0.96], [-1.96, 0.84]]), 0.042);
-  for (const side of [1, -1]) {
-    const g = new THREE.Group();
-    g.add(new THREE.Mesh(fin, graphite), new THREE.Mesh(finTip, accent));
-    g.position.set(0, 0.12, 0.26 * side);
-    g.rotation.x = 0.28 * side;
-    jet.add(g);
-  }
-  // Orange pin-stripe along the spine.
-  const stripe = new THREE.BoxGeometry(1.6, 0.012, 0.05);
-  const stripeMesh = new THREE.Mesh(stripe, accent);
-  stripeMesh.position.set(-0.35, 0.3, 0);
-  jet.add(stripeMesh);
-
-  const intake = new THREE.BoxGeometry(0.7, 0.18, 0.09);
-  for (const side of [1, -1]) {
-    const m = new THREE.Mesh(intake, metal);
-    m.position.set(0.15, -0.08, 0.3 * side);
-    jet.add(m);
-  }
-
-  const nozzle = new THREE.CylinderGeometry(0.25, 0.2, 0.32, 32, 1, true);
-  nozzle.rotateZ(Math.PI / 2);
-  const nozzleMesh = new THREE.Mesh(nozzle, darkMetal);
-  nozzleMesh.position.x = -2.02;
-  jet.add(nozzleMesh);
+  let craft = buildAircraft(opts.aircraft ?? "raptor");
+  jet.add(craft.group);
+  let swapAt = -1e9;
 
   // Afterburner: additive cone that grows with speed.
   const burnUniforms = { uPower: { value: 0.2 }, uTime: { value: 0 } };
@@ -266,10 +189,18 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
         gl_FragColor = vec4(col * a, a);
       }`,
   });
-  const burner = new THREE.Mesh(burnGeo, burnMat);
-  burner.rotation.z = Math.PI / 2; // apex points backwards
-  burner.position.x = -2.1 - 0.9;
-  jet.add(burner);
+  let burners: { mesh: THREE.Mesh; pos: THREE.Vector3; size: number }[] = [];
+  const mountBurners = () => {
+    for (const b of burners) jet.remove(b.mesh);
+    burners = craft.engines.map((e) => {
+      const m = new THREE.Mesh(burnGeo, burnMat);
+      m.rotation.z = Math.PI / 2; // apex points backwards
+      m.renderOrder = 2;
+      jet.add(m);
+      return { mesh: m, pos: e.pos, size: e.size };
+    });
+  };
+  mountBurners();
 
   // Vapor cone (Prandtl-Glauert condensation): forms just before Mach 1.
   const coneUniforms = { uAmt: { value: 0 }, uTime: { value: 0 }, uTint: { value: new THREE.Color(0xffffff) } };
@@ -308,10 +239,9 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
   });
   const vaporCone = new THREE.Mesh(coneGeo, coneMat);
   vaporCone.rotation.z = -Math.PI / 2; // apex forward
-  vaporCone.position.x = 0.35;
+  vaporCone.position.x = craft.cone.x;
   vaporCone.visible = false;
   vaporCone.renderOrder = 3;
-  burner.renderOrder = 2;
   jet.add(vaporCone);
 
   scene.add(jet);
@@ -600,7 +530,8 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
       lerp(lerp(cruise.y, centre.y, toCentre), far.y, away) + bob,
       lerp(lerp(cruise.z, centre.z, toCentre), far.z, away),
     );
-    jet.scale.setScalar(fit);
+    const pop = Math.min(1, (time - swapAt) / 650);
+    jet.scale.setScalar(fit * (0.82 + 0.18 * (1 - Math.pow(1 - pop, 3))));
     jet.rotation.set(
       0.06 + Math.sin(t * 0.7) * 0.03 * (still ? 0 : 1),
       lerp(TUNE.yaw, TUNE.yaw + 0.22, toCentre) + away * 0.5,
@@ -611,7 +542,11 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
     // Engine
     burnUniforms.uTime.value = t;
     burnUniforms.uPower.value = lerp(0.18, 0.75, smooth(0.15, 0.5, p)) + (p >= 0.5 ? 0.5 : 0);
-    burner.scale.set(1, 1 + smooth(0.2, 0.6, p) * 1.2, 1);
+    const flame = 1 + smooth(0.2, 0.6, p) * 1.2;
+    for (const b of burners) {
+      b.mesh.scale.set(b.size, b.size * flame, b.size);
+      b.mesh.position.set(b.pos.x - 0.9 * b.size * flame, b.pos.y, b.pos.z);
+    }
 
     // Vapor cone
     let amt = TUNE.cone >= 0 ? TUNE.cone : p < 0.5 ? smooth(0.3, 0.49, p) : Math.max(0, 1 - boomAge / 0.45);
@@ -619,7 +554,8 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
     coneUniforms.uAmt.value = amt;
     coneUniforms.uTime.value = t;
     const cs = p < 0.5 ? lerp(0.6, 1, smooth(0.3, 0.49, p)) : 1 + Math.min(boomAge, 1) * 2.2;
-    vaporCone.scale.set(cs, cs, cs);
+    vaporCone.scale.set(cs, cs * craft.cone.r, cs * craft.cone.r);
+    vaporCone.position.x = craft.cone.x;
     vaporCone.visible = amt > 0.002;
 
     // Shock rings
@@ -693,11 +629,12 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
   draw(performance.now(), 0);
   if (!still) start();
   const w = window as unknown as { __sky?: unknown; __skyDebug?: unknown };
-  if (w.__sky === TUNE) w.__skyDebug = { scene, camera, jet, vaporCone, burner, renderer, THREE };
+  if (w.__sky === TUNE) w.__skyDebug = { scene, camera, jet, vaporCone, renderer, THREE };
 
   const startedStill = still;
   const dispose = () => {
     stop();
+    craft.dispose();
     io.disconnect();
     ro.disconnect();
     themeObserver.disconnect();
@@ -714,7 +651,16 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
     pmrem.dispose();
     renderer.dispose();
   };
-  return { dispose, still: startedStill };
+  const setAircraft = (kind: AircraftKind) => {
+    jet.remove(craft.group);
+    craft.dispose();
+    craft = buildAircraft(kind);
+    jet.add(craft.group);
+    mountBurners();
+    swapAt = performance.now();
+    if (still) draw(performance.now(), 0);
+  };
+  return { dispose, still: startedStill, setAircraft };
 }
 
 /**

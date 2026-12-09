@@ -29,6 +29,7 @@ export const en = {
     trust: ["Free 20-minute call", "Fixed-price quote", "Reply within 1 business day"],
     alt: "A jet breaking the sound barrier above a sea of clouds",
     scroll: "Scroll to break the barrier",
+    aircraft: "Aircraft",
     afterKicker: "Mach 1",
     afterTitle: "Launch in weeks, not months.",
     afterText: "A small senior team that moves fast and still sweats the details. You always know what happens next.",
