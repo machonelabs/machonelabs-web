@@ -648,18 +648,35 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
   // ---------- Drag to orbit (mouse, pen or touch) ----------
   const view = { yaw: 0, pitch: 0, vYaw: 0, vPitch: 0, dragging: false, x: 0, y: 0 };
   // Only a press on the aircraft itself turns it; anywhere else the page behaves normally.
-  const ray = new THREE.Raycaster();
-  const ndc = new THREE.Vector2();
   const hitBox = new THREE.Box3();
+  // The grab zone is an oval drawn around the aircraft's on-screen footprint, a little roomier than the plane itself.
+  const corner = new THREE.Vector3();
   const onCraft = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect();
-    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(ndc, camera);
-    if (ray.intersectObject(craft.group, true).length > 0) return true;
-    // Thin silhouettes (a side-on SR-71) are hard to hit, so its bounding box counts too.
     hitBox.setFromObject(craft.group);
-    hitBox.expandByScalar(0.08);
-    return ray.ray.intersectsBox(hitBox);
+    if (hitBox.isEmpty()) return false;
+    let x0 = Infinity;
+    let y0 = Infinity;
+    let x1 = -Infinity;
+    let y1 = -Infinity;
+    for (let i = 0; i < 8; i++) {
+      corner
+        .set(i & 1 ? hitBox.max.x : hitBox.min.x, i & 2 ? hitBox.max.y : hitBox.min.y, i & 4 ? hitBox.max.z : hitBox.min.z)
+        .project(camera);
+      const sx = ((corner.x + 1) / 2) * r.width;
+      const sy = ((1 - corner.y) / 2) * r.height;
+      x0 = Math.min(x0, sx);
+      x1 = Math.max(x1, sx);
+      y0 = Math.min(y0, sy);
+      y1 = Math.max(y1, sy);
+    }
+    const cx = (x0 + x1) / 2;
+    const cy = (y0 + y1) / 2;
+    const rx = Math.max(70, ((x1 - x0) / 2) * 1.1 + 24);
+    const ry = Math.max(60, ((y1 - y0) / 2) * 1.1 + 24);
+    const dx = (e.clientX - r.left - cx) / rx;
+    const dy = (e.clientY - r.top - cy) / ry;
+    return dx * dx + dy * dy <= 1;
   };
   let hoverAt = 0;
   const onDown = (e: PointerEvent) => {

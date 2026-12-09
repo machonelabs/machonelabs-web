@@ -425,8 +425,8 @@ function raptor(): Craft {
       hullPatch(c, r, m, 3.3, 2.5, 0, 0.25, "#15181d", 0.8);
       hullPatch(c, r, m, 3.3, 2.5, TAU - 0.35, TAU, "#15181d", 0.8);
       hullPatch(c, r, m, 3.3, 2.5, Math.PI - 0.25, Math.PI + 0.35, "#15181d", 0.8);
-      // Gold-tinted canopy.
-      canopy(c, r, m, 7.4, 3.6, 0.62, ["#6e5422", "#b8913f"]);
+      // Cockpit sill: the dark seam the bubble canopy sits in.
+      canopy(c, r, m, 7.55, 3.3, 0.55, ["#1a1d22", "#2a2e35"]);
     },
   });
   const metal = material(hull, 0.55);
@@ -435,9 +435,9 @@ function raptor(): Craft {
       loft([
         { x: X0, w: 0, t: 0, b: 0, y: -0.05 },
         { x: 8.4, w: 0.32, t: 0.3, b: 0.24, y: -0.05 },
-        { x: 7.0, w: 0.62, t: 0.66, b: 0.42, n: 2.3 },
-        { x: 5.6, w: 0.84, t: 1.05, b: 0.52, n: 2.3 },
-        { x: 4.2, w: 1.02, t: 1.08, b: 0.56, n: 2.5 },
+        { x: 7.0, w: 0.62, t: 0.58, b: 0.42, n: 2.3 },
+        { x: 5.6, w: 0.84, t: 0.72, b: 0.52, n: 2.3 },
+        { x: 4.2, w: 1.02, t: 0.84, b: 0.56, n: 2.5 },
         { x: 2.6, w: 1.75, t: 0.92, b: 0.72, n: 3.2 },
         { x: 0, w: 1.95, t: 0.78, b: 0.7, n: 3.6 },
         { x: -4, w: 1.9, t: 0.72, b: 0.62, n: 3.6 },
@@ -446,6 +446,36 @@ function raptor(): Craft {
         { x: X1, w: 1.25, t: 0.45, b: 0.4, n: 3 },
       ]),
       metal,
+    ),
+  );
+  // Frameless bubble canopy: gold-tinted, mirror-coated glass (its stealth coating), seated in the sill.
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0xc9a14e,
+    metalness: 0.85,
+    roughness: 0.04,
+    clearcoat: 1,
+    clearcoatRoughness: 0.02,
+    iridescence: 0.35,
+    iridescenceIOR: 1.4,
+    envMapIntensity: 1.6,
+    side: THREE.DoubleSide,
+  });
+  g.add(
+    at(
+      loft(
+        [
+          { x: 7.6, w: 0, t: 0, b: 0, y: 0.5 },
+          { x: 7.1, w: 0.3, t: 0.2, b: 0.12, y: 0.52 },
+          { x: 6.2, w: 0.5, t: 0.42, b: 0.14, y: 0.58 },
+          { x: 5.1, w: 0.56, t: 0.52, b: 0.14, y: 0.64 },
+          { x: 4.1, w: 0.5, t: 0.44, b: 0.14, y: 0.72 },
+          { x: 3.4, w: 0.32, t: 0.22, b: 0.14, y: 0.76 },
+          { x: 3.1, w: 0.1, t: 0.05, b: 0.05, y: 0.78 },
+        ],
+        60,
+        48,
+      ),
+      glassMat,
     ),
   );
   const wingSkin = material(skin({ base: "#959ca6", line: "rgba(45,50,60,0.3)", rough: 0.5, panels: [8, 6], seed: 5, W: 512, H: 512 }), 0.55);
@@ -511,109 +541,6 @@ function raptor(): Craft {
       { x: -4.4, y: -0.04, z: -6.78 },
     ],
     cone: { xM: 2, r: 1 },
-  });
-}
-
-/** Aérospatiale/BAC Concorde: 61.66 m long, 25.56 m span, 11.3 m tall. */
-function concorde(): Craft {
-  const g = new THREE.Group();
-  const X0 = 30.83;
-  const X1 = -30.83;
-  const hull = skin({
-    base: "#eef0ee",
-    line: "rgba(80,90,100,0.16)",
-    rough: 0.32,
-    panels: [40, 6],
-    seed: 41,
-    W: 4096,
-    draw: (c, r, W, H) => {
-      const m = hullMap(X0, X1, W, H);
-      // Passenger windows, both sides, set into the skin.
-      for (let x = 19.6; x > -13; x -= 0.52) {
-        for (const th of [0.2, Math.PI - 0.2]) hullPatch(c, r, m, x, x - 0.2, th - 0.1, th + 0.1, "#1c2532", 0.08, 6);
-      }
-      // Doors.
-      c.strokeStyle = "rgba(60,70,80,0.45)";
-      c.lineWidth = 2;
-      for (const x of [21.2, -10.5]) {
-        for (const th of [0.18, Math.PI - 0.18]) {
-          const x1 = m.X(x);
-          const y1 = m.Y(th + 0.32);
-          c.strokeRect(x1, y1, m.X(x - 0.9) - x1, m.Y(th - 0.42) - y1);
-        }
-      }
-      // Flight-deck windscreen and side windows.
-      hullPatch(c, r, m, 24.9, 24.1, Math.PI / 2 - 0.55, Math.PI / 2 + 0.55, "#1a2330", 0.06, 4);
-      for (const th of [0.62, Math.PI - 0.62]) hullPatch(c, r, m, 24.0, 23.2, th - 0.14, th + 0.14, "#1a2330", 0.06, 4);
-      // Dark nose-tip radome.
-      hullPatch(c, r, m, X0, 29.6, 0, TAU, "#3c4048", 0.4);
-    },
-  });
-  const white = material(hull, 0.12, 0.6);
-  g.add(
-    at(
-      loft([
-        { x: X0, w: 0, t: 0, b: 0, y: -0.25 },
-        { x: 29, w: 0.35, t: 0.36, b: 0.3, y: -0.2 },
-        { x: 26.5, w: 0.82, t: 0.88, b: 0.76, y: -0.1 },
-        { x: 24, w: 1.18, t: 1.35, b: 1.12 },
-        { x: 21, w: 1.4, t: 1.6, b: 1.45 },
-        { x: 15, w: 1.44, t: 1.62, b: 1.5 },
-        { x: -15, w: 1.44, t: 1.62, b: 1.5 },
-        { x: -22, w: 1.3, t: 1.5, b: 1.3 },
-        { x: -27, w: 0.95, t: 1.1, b: 0.8, y: 0.2 },
-        { x: X1, w: 0.15, t: 0.2, b: 0.15, y: 0.5 },
-      ]),
-      white,
-    ),
-  );
-  // Ogival ("gothic") delta wing, 25.56 m span, drooping slightly toward the tips.
-  const secs: Sec[] = [];
-  for (let k = 0; k <= 18; k++) {
-    const s = k / 18;
-    secs.push({ z: 12.78 * s, le: 15 - 37.5 * Math.pow(s, 0.8), te: -29.6 + 2.0 * s, y: -1.0 - 0.35 * s * s, t: 0.03 });
-  }
-  const wingSkin = material(skin({ base: "#eceeec", line: "rgba(80,90,100,0.14)", rough: 0.34, panels: [12, 10], seed: 7, W: 1024, H: 1024 }), 0.12, 0.5);
-  g.add(at(wing(secs), wingSkin));
-  g.add(
-    at(
-      fin([
-        { z: 0, le: -17.5, te: -30.4, t: 0.06 },
-        { z: 9.0, le: -27.0, te: -29.8, t: 0.04 },
-      ]),
-      wingSkin,
-      0,
-      1.0,
-    ),
-  );
-  // Two nacelles under the wing, two Olympus 593 engines each.
-  const nac = loft(
-    [
-      { x: -12.5, w: 1.45, t: 0.95, b: 0.95, n: 5 },
-      { x: -20, w: 1.5, t: 1.0, b: 1.0, n: 5 },
-      { x: -28, w: 1.45, t: 0.92, b: 0.92, n: 5 },
-      { x: -29.8, w: 1.35, t: 0.85, b: 0.85, n: 5 },
-    ],
-    40,
-    48,
-  );
-  const grey = material(skin({ base: "#d5d8dc", line: "rgba(70,80,90,0.2)", rough: 0.35, panels: [10, 4], seed: 3, W: 1024, H: 256 }), 0.35);
-  const dark = plain(0x1d2128, 0.7, 0.5);
-  const mouth = new THREE.BoxGeometry(0.12, 1.5, 2.6);
-  const nozzle = new THREE.BoxGeometry(0.7, 1.55, 2.6);
-  for (const side of [1, -1]) {
-    g.add(at(nac, grey, 0, -1.85, 5.2 * side));
-    g.add(at(mouth, dark, -12.48, -1.85, 5.2 * side));
-    g.add(at(nozzle, dark, -30.0, -1.85, 5.2 * side));
-  }
-  return finish("concorde", g, {
-    engines: [4.5, 5.9, -4.5, -5.9].map((z) => ({ x: -30.4, y: -1.85, z, r: 0.55 })),
-    exhaust: "afterburner",
-    tips: [
-      { x: -25, y: -1.35, z: 12.78 },
-      { x: -25, y: -1.35, z: -12.78 },
-    ],
-    cone: { xM: 8, r: 0.75 },
   });
 }
 
@@ -812,8 +739,6 @@ function b2(): Craft {
 
 export function buildAircraft(kind: AircraftKind): Craft {
   switch (kind) {
-    case "concorde":
-      return concorde();
     case "sr71":
       return sr71();
     case "b2":
