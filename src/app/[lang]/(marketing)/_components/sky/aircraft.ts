@@ -450,14 +450,15 @@ function raptor(): Craft {
   );
   // Frameless bubble canopy: gold-tinted, mirror-coated glass (its stealth coating), seated in the sill.
   const glassMat = new THREE.MeshPhysicalMaterial({
-    color: 0xc9a14e,
-    metalness: 0.85,
-    roughness: 0.04,
+    color: 0xdcb25a,
+    metalness: 0.7,
+    roughness: 0.06,
+    emissive: 0x3a2808,
     clearcoat: 1,
     clearcoatRoughness: 0.02,
     iridescence: 0.35,
     iridescenceIOR: 1.4,
-    envMapIntensity: 1.6,
+    envMapIntensity: 2.2,
     side: THREE.DoubleSide,
   });
   g.add(
