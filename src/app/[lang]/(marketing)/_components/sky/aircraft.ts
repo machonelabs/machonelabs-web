@@ -205,6 +205,8 @@ function b2(): Craft {
   const windows = new THREE.SphereGeometry(1, 24, 12);
   windows.scale(0.16, 0.05, 0.17);
   g.add(mesh(windows, glass(), 0.62, 0.19, 0));
+  // A flying wing reads best from above: bank it toward the camera.
+  g.rotation.x = 0.62;
   // Subsonic stealth bomber: no afterburners.
   return finish(g, [], { x: 0.1, r: 1.6 });
 }
