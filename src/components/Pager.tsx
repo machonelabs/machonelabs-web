@@ -282,7 +282,7 @@ export function Pager({ children, ui }: { children: ReactNode; ui: UI }) {
       </div>
 
       {/* Right: rolling page number + page dots */}
-      <nav className={`page-index ${index > 0 ? "is-past-hero" : ""}`} aria-label={ui.nav}>
+      <nav className={`page-index ${index > 0 ? "is-past-hero" : ""} ${index < 2 ? "is-intro" : ""}`} aria-label={ui.nav}>
         <div className="pi-head" aria-hidden="true">
           <span className="pi-label">
             <span key={index}>{labels[index]}</span>
