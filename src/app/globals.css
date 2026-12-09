@@ -5238,3 +5238,15 @@ html:not(.paged) .page-index {
     margin-block: 8px 0;
   }
 }
+/* Launch & grow: above the trail, offset left so the climb passes beneath it */
+@media (min-width: 900px) {
+  .flight-map .flight-step:last-child.side-above {
+    translate: -80% calc(-100% - 52px);
+  }
+  .flight-map .flight-step:last-child.side-above::after {
+    top: auto;
+    bottom: -46px;
+    height: 38px;
+    left: 80%;
+  }
+}

@@ -11,7 +11,7 @@ const WP = [
   { x: 183, y: 305, side: "above" },
   { x: 463, y: 154, side: "below" },
   { x: 761, y: 227, side: "above" },
-  { x: 1035, y: 117, side: "below" },
+  { x: 1035, y: 117, side: "above" },
 ] as const;
 const VB = { w: 1200, h: 400 };
 
