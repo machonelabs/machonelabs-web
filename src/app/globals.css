@@ -4488,3 +4488,27 @@ html:not(.paged) .page-index {
 [data-theme="dark"] .page-index.is-intro .pi-label {
   color: #fff;
 }
+
+/* Fixed-width counter: the number never shifts, whatever the chapter name */
+.page-index {
+  width: calc(var(--pi-width) + 48px);
+  align-items: stretch;
+}
+.page-index .pi-head {
+  width: 100%;
+}
+.page-index .pi-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.page-index .pi-total {
+  flex: none;
+}
+.page-index .pi-num {
+  align-self: flex-start;
+}
+html:not(.paged) .page-index {
+  width: calc(var(--pi-width) + 104px);
+}
