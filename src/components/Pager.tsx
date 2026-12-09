@@ -10,20 +10,20 @@ type UI = { scroll: string; next: string; top: string; page: string; nav: string
  * Box digits for the page number: drawn on a 60×100 grid from square-cornered
  * bars, so every number is a crisp rectangle; the zero carries a slash.
  */
-const BAR = 14;
+const BAR = 18;
 const R = {
   top: [0, 0, 60, BAR],
-  mid: [0, 43, 60, BAR],
+  mid: [0, 41, 60, BAR],
   bot: [0, 100 - BAR, 60, BAR],
-  lu: [0, 0, BAR, 57],
-  ll: [0, 43, BAR, 57],
-  ru: [60 - BAR, 0, BAR, 57],
-  rl: [60 - BAR, 43, BAR, 57],
+  lu: [0, 0, BAR, 59],
+  ll: [0, 41, BAR, 59],
+  ru: [60 - BAR, 0, BAR, 59],
+  rl: [60 - BAR, 41, BAR, 59],
 } as const;
 const rect = ([x, y, w, h]: readonly number[]) => `M${x} ${y}h${w}v${h}h${-w}Z`;
 const DIGITS: string[] = [
-  [R.top, R.bot, R.lu, R.ll, R.ru, R.rl].map(rect).join("") + "M41 11.8L51 16.2L19 88.2L9 83.8Z",
-  [[23, 0, BAR, 100], [9, 0, 20, BAR], [9, 100 - BAR, 42, BAR]].map(rect).join(""),
+  [R.top, R.bot, R.lu, R.ll, R.ru, R.rl].map(rect).join("") + "M35.9 15.7L48.1 20.3L24.1 84.3L11.9 79.7Z",
+  [[21, 0, BAR, 100], [7, 0, 20, BAR], [7, 100 - BAR, 46, BAR]].map(rect).join(""),
   [R.top, R.ru, R.mid, R.ll, R.bot].map(rect).join(""),
   [R.top, R.mid, R.bot, R.ru, R.rl].map(rect).join(""),
   [R.lu, R.mid, R.ru, R.rl].map(rect).join(""),
