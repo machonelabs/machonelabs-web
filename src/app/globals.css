@@ -5977,3 +5977,15 @@ html:not(.paged) .page-index {
     scroll-margin-top: 72px;
   }
 }
+@media (max-width: 760px) {
+  .sky-tools .sky-picker-label {
+    display: none;
+  }
+  .sky-tools .sky-picker {
+    align-self: flex-start;
+    width: max-content;
+  }
+  .flight-map .flight-step::before {
+    left: -31px;
+  }
+}
