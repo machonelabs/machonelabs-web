@@ -297,7 +297,16 @@ export function Pager({ children, ui }: { children: ReactNode; ui: UI }) {
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
       const url = new URL(a.href, location.href);
-      if (url.origin !== location.origin || url.pathname !== location.pathname || !url.hash) return;
+      if (url.origin !== location.origin || url.pathname.replace(/\/$/, "") !== location.pathname.replace(/\/$/, "")) return;
+      // A link to this page itself (the logo) flies back to the first page.
+      if (!url.hash) {
+        e.preventDefault();
+        e.stopPropagation();
+        history.replaceState(null, "", url.pathname + url.search);
+        unlockAt = 0;
+        go(0);
+        return;
+      }
       const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
       const i = target ? Math.max(0, pageOf(target)) : 0;
       e.preventDefault();
