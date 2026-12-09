@@ -7,36 +7,25 @@ import { fillScrub, playScrub, resetScrub, setPagedScrub } from "./scrub";
 type UI = { scroll: string; next: string; top: string; page: string; nav: string };
 
 /**
- * Box digits for the page number: drawn on a 60×100 grid from square-cornered
- * bars, so every number is a crisp rectangle; the zero carries a slash.
+ * Box digits for the page number: drawn as thin strokes on a 60×100 grid with
+ * softly rounded corners, so every number reads as a rectangle; the zero carries a slash.
  */
-const BAR = 18;
-const R = {
-  top: [0, 0, 60, BAR],
-  mid: [0, 41, 60, BAR],
-  bot: [0, 100 - BAR, 60, BAR],
-  lu: [0, 0, BAR, 59],
-  ll: [0, 41, BAR, 59],
-  ru: [60 - BAR, 0, BAR, 59],
-  rl: [60 - BAR, 41, BAR, 59],
-} as const;
-const rect = ([x, y, w, h]: readonly number[]) => `M${x} ${y}h${w}v${h}h${-w}Z`;
 const DIGITS: string[] = [
-  [R.top, R.bot, R.lu, R.ll, R.ru, R.rl].map(rect).join("") + "M35.9 15.7L48.1 20.3L24.1 84.3L11.9 79.7Z",
-  [[21, 0, BAR, 100], [7, 0, 20, BAR], [7, 100 - BAR, 46, BAR]].map(rect).join(""),
-  [R.top, R.ru, R.mid, R.ll, R.bot].map(rect).join(""),
-  [R.top, R.mid, R.bot, R.ru, R.rl].map(rect).join(""),
-  [R.lu, R.mid, R.ru, R.rl].map(rect).join(""),
-  [R.top, R.lu, R.mid, R.rl, R.bot].map(rect).join(""),
-  [R.top, R.lu, R.ll, R.mid, R.rl, R.bot].map(rect).join(""),
-  [R.top, R.ru, R.rl].map(rect).join(""),
-  [R.top, R.mid, R.bot, R.lu, R.ll, R.ru, R.rl].map(rect).join(""),
-  [R.top, R.lu, R.mid, R.ru, R.rl, R.bot].map(rect).join(""),
+  "M5 5H55V95H5Z M17 80L43 20",
+  "M16 5H30V95 M14 95H46",
+  "M5 5H55V50H5V95H55",
+  "M5 5H55V95H5 M5 50H55",
+  "M5 5V50H55 M55 5V95",
+  "M55 5H5V50H55V95H5",
+  "M55 5H5V95H55V50H5",
+  "M5 5H55V95",
+  "M5 5H55V95H5Z M5 50H55",
+  "M55 50H5V5H55V95H5",
 ];
 function BoxDigit({ n }: { n: number }) {
   return (
     <svg className="box-digit" viewBox="0 0 60 100" aria-hidden="true" focusable="false">
-      <path d={DIGITS[n]} fill="currentColor" />
+      <path d={DIGITS[n]} fill="none" stroke="currentColor" strokeWidth="9" strokeLinejoin="round" strokeLinecap="round" />
     </svg>
   );
 }
