@@ -205,6 +205,8 @@ export function HeroSky({
         <div className="sky-scrim" aria-hidden="true" />
         <div className="wrap sky-copy">
           {children}
+        </div>
+        <div className="wrap sky-tools">
           <div className="sky-picker" role="radiogroup" aria-label={aircraftLabel}>
           <span className="sky-picker-label" aria-hidden="true">
             {aircraftLabel}

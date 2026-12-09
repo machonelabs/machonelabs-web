@@ -5326,3 +5326,35 @@ html:not(.paged) .page-index {
   stroke-width: 1.5;
   stroke-linejoin: round;
 }
+
+/* Aircraft controls live at the bottom-left of the hero, out of the copy flow */
+.sky-tools {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+  opacity: clamp(0, calc(1 - (var(--p) - 0.04) * 6), 1);
+}
+.sky-tools .sky-picker {
+  pointer-events: auto;
+  margin: 0;
+}
+[data-phase="boost"] .sky-tools .sky-picker,
+[data-phase="after"] .sky-tools .sky-picker {
+  pointer-events: none;
+}
+.paged .sky-hint {
+  display: none; /* the left rail already says "scroll" */
+}
+@media (max-width: 760px) {
+  .sky-tools {
+    position: static;
+    margin-top: 18px;
+    padding-bottom: 12px;
+  }
+}
