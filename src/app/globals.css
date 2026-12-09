@@ -5066,3 +5066,51 @@ html:not(.paged) .pages > .page {
 .flight-progress {
   vector-effect: non-scaling-stroke;
 }
+
+/* Flight plan: last label sits clear of the climbing trail */
+@media (min-width: 900px) {
+  .flight-map .flight-step:last-child.side-below {
+    translate: -42% 78px;
+  }
+  .flight-map .flight-step:last-child.side-below::after {
+    top: -74px;
+    height: 68px;
+    left: 42%;
+  }
+}
+
+/* Finale: the jet parks at the end of its contrail */
+.finale-jet {
+  offset-path: path("M-20 190 C 300 180, 600 120, 1140 40");
+}
+@keyframes jetFly {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 1;
+  }
+}
+.finale.instant .finale-jet {
+  offset-distance: 100%;
+  opacity: 1;
+}
+
+/* Left scroll cue: anchored from the top so it never jumps; text grows downward */
+.scroll-cue {
+  top: max(96px, calc(50vh - 230px));
+  translate: none;
+  gap: 14px;
+}
+.sc-progress {
+  height: 90px;
+}
+.sc-upnext {
+  max-height: none;
+  white-space: nowrap;
+}

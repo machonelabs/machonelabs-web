@@ -46,7 +46,7 @@ export function Finale({ kicker, children }: { kicker: string; children?: React.
   return (
     <section ref={ref} className="finale" aria-labelledby="finale-title">
       <svg className="finale-flight" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <path className="finale-trail" d="M-20 190 C 300 180, 600 120, 1220 30" pathLength={1} />
+        <path className="finale-trail" d="M-20 190 C 300 180, 600 120, 1140 40" pathLength={1} />
         <g className="finale-jet">
           <path d="M18 0 L-14 -9 L-8 0 L-14 9 Z" />
         </g>
