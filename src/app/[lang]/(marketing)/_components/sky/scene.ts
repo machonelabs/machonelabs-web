@@ -157,8 +157,12 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
 
   // ---------- Aircraft ----------
   const jet = new THREE.Group();
+  // Drag to orbit: an extra group lets the visitor turn the aircraft any way they like.
+  const orbit = new THREE.Group();
+  orbit.rotation.order = "YXZ";
+  jet.add(orbit);
   let craft = buildAircraft(opts.aircraft ?? "raptor");
-  jet.add(craft.group);
+  orbit.add(craft.group);
   let swapAt = -1e9;
 
   // Afterburner: additive cone that grows with speed.
@@ -191,12 +195,12 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
   });
   let burners: { mesh: THREE.Mesh; pos: THREE.Vector3; size: number }[] = [];
   const mountBurners = () => {
-    for (const b of burners) jet.remove(b.mesh);
+    for (const b of burners) orbit.remove(b.mesh);
     burners = craft.engines.map((e) => {
       const m = new THREE.Mesh(burnGeo, burnMat);
       m.rotation.z = Math.PI / 2; // apex points backwards
       m.renderOrder = 2;
-      jet.add(m);
+      orbit.add(m);
       return { mesh: m, pos: e.pos, size: e.size };
     });
   };
@@ -242,7 +246,7 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
   vaporCone.position.x = craft.cone.x;
   vaporCone.visible = false;
   vaporCone.renderOrder = 3;
-  jet.add(vaporCone);
+  orbit.add(vaporCone);
 
   scene.add(jet);
 
@@ -537,6 +541,22 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
       lerp(TUNE.yaw, TUNE.yaw + 0.22, toCentre) + away * 0.5,
       0.05 + away * 0.12,
     );
+    // Orbit: inertia after release; eases back to the flight attitude once the story starts.
+    if (!view.dragging) {
+      view.yaw += view.vYaw;
+      view.pitch = clamp(view.pitch + view.vPitch, -1.45, 1.45);
+      view.vYaw *= 0.92;
+      view.vPitch *= 0.92;
+    }
+    const keep = 1 - smooth(0.04, 0.2, p);
+    if (keep < 1 && !view.dragging) {
+      // unwind to the nearest full turn so it doesn't spin back the long way
+      const turns = Math.round(view.yaw / (Math.PI * 2)) * Math.PI * 2;
+      view.yaw = turns + (view.yaw - turns) * (0.9 + 0.1 * keep);
+      view.pitch *= 0.9 + 0.1 * keep;
+    }
+    orbit.rotation.y += (view.yaw - orbit.rotation.y) * Math.min(1, dt * 12 || 1);
+    orbit.rotation.x += (view.pitch - orbit.rotation.x) * Math.min(1, dt * 12 || 1);
     jet.updateMatrixWorld();
 
     // Engine
@@ -576,6 +596,43 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
 
     renderer.render(scene, camera);
   }
+
+  // ---------- Drag to orbit (mouse, pen or touch) ----------
+  const view = { yaw: 0, pitch: 0, vYaw: 0, vPitch: 0, dragging: false, x: 0, y: 0 };
+  const onDown = (e: PointerEvent) => {
+    if (e.button !== 0 || still) return;
+    view.dragging = true;
+    view.x = e.clientX;
+    view.y = e.clientY;
+    view.vYaw = view.vPitch = 0;
+    canvas.setPointerCapture(e.pointerId);
+    canvas.classList.add("is-dragging");
+  };
+  const onMove = (e: PointerEvent) => {
+    if (!view.dragging) return;
+    const dx = e.clientX - view.x;
+    const dy = e.clientY - view.y;
+    view.x = e.clientX;
+    view.y = e.clientY;
+    view.vYaw = dx * 0.009;
+    view.vPitch = dy * 0.009;
+    view.yaw += view.vYaw;
+    view.pitch = clamp(view.pitch + view.vPitch, -1.45, 1.45);
+  };
+  const onUp = (e: PointerEvent) => {
+    if (!view.dragging) return;
+    view.dragging = false;
+    canvas.classList.remove("is-dragging");
+    try {
+      canvas.releasePointerCapture(e.pointerId);
+    } catch {
+      /* already released */
+    }
+  };
+  canvas.addEventListener("pointerdown", onDown);
+  canvas.addEventListener("pointermove", onMove);
+  canvas.addEventListener("pointerup", onUp);
+  canvas.addEventListener("pointercancel", onUp);
 
   // ---------- Loop ----------
   let raf = 0;
@@ -634,6 +691,10 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
   const startedStill = still;
   const dispose = () => {
     stop();
+    canvas.removeEventListener("pointerdown", onDown);
+    canvas.removeEventListener("pointermove", onMove);
+    canvas.removeEventListener("pointerup", onUp);
+    canvas.removeEventListener("pointercancel", onUp);
     craft.dispose();
     io.disconnect();
     ro.disconnect();
@@ -652,10 +713,10 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
     renderer.dispose();
   };
   const setAircraft = (kind: AircraftKind) => {
-    jet.remove(craft.group);
+    orbit.remove(craft.group);
     craft.dispose();
     craft = buildAircraft(kind);
-    jet.add(craft.group);
+    orbit.add(craft.group);
     mountBurners();
     swapAt = performance.now();
     if (still) draw(performance.now(), 0);

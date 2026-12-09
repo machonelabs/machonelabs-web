@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, JetBrains_Mono } from "next/font/google";
 import { site } from "@/lib/site";
 import { hasLocale, locales, localeTags } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -11,6 +11,8 @@ import "../globals.css";
 
 const sans = Geist({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
+// Page counter: tall, boxy digits with a slashed zero (OpenType "zero").
+const numerals = JetBrains_Mono({ subsets: ["latin"], weight: ["800"], variable: "--font-num", display: "swap", preload: false });
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -94,7 +96,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   };
 
   return (
-    <html lang={localeTags[lang].hreflang} className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang={localeTags[lang].hreflang} className={`${sans.variable} ${mono.variable} ${numerals.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript + pagedScript }} />
       </head>

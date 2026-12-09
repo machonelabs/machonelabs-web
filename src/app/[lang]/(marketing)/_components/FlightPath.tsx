@@ -8,14 +8,14 @@ const AT = [0.14, 0.38, 0.62, 0.86];
 
 /** Where each step sits on the trail (viewBox units) and which side its label goes. */
 const WP = [
-  { x: 183, y: 305, side: "above" },
-  { x: 463, y: 154, side: "below" },
-  { x: 761, y: 227, side: "above" },
-  { x: 1035, y: 117, side: "above" },
+  { x: 187, y: 315, side: "above" },
+  { x: 476, y: 169, side: "below" },
+  { x: 778, y: 257, side: "above" },
+  { x: 1041, y: 107, side: "above" },
 ] as const;
 const VB = { w: 1200, h: 400 };
 
-const PATH = "M0 330 C 150 330, 210 300, 300 250 S 470 110, 600 150 S 800 300, 920 210 S 1100 40, 1200 40";
+const PATH = "M0 340 C 150 340, 210 310, 300 265 S 470 130, 600 170 S 800 320, 900 240 C 1000 160, 1080 40, 1200 8";
 
 export function FlightPath({ t, chapter, statement }: { t: Dict["process"]; chapter?: React.ReactNode; statement?: string }) {
   const STEPS = t.steps.map((s, i) => ({ ...s, at: AT[i] }));

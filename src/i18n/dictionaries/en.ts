@@ -30,6 +30,8 @@ export const en = {
     alt: "A jet breaking the sound barrier above a sea of clouds",
     scroll: "Scroll to break the barrier",
     aircraft: "Aircraft",
+    drag: "Drag the aircraft to see it from any angle",
+    specs: { length: "long", span: "wingspan", height: "tall" },
     afterKicker: "Mach 1",
     afterTitle: "Launch in weeks, not months.",
     afterText: "A small senior team that moves fast and still sweats the details. You always know what happens next.",

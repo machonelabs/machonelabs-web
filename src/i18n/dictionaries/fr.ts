@@ -32,6 +32,8 @@ export const fr: Dict = {
     alt: "Un avion à réaction qui franchit le mur du son au-dessus d'une mer de nuages",
     scroll: "Défilez pour franchir le mur",
     aircraft: "Appareil",
+    drag: "Faites glisser l'appareil pour le voir sous tous les angles",
+    specs: { length: "de long", span: "d'envergure", height: "de haut" },
     afterKicker: "Mach 1",
     afterTitle: "Lancez en semaines, pas en mois.",
     afterText: "Une petite équipe d'expérience qui avance vite sans négliger les détails. Vous savez toujours la suite.",

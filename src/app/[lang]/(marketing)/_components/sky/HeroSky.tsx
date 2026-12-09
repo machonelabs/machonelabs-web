@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AIRCRAFT, AIRCRAFT_KEY, isAircraft, type AircraftKind } from "./aircraft-list";
+import { AIRCRAFT, AIRCRAFT_KEY, SPECS, isAircraft, type AircraftKind } from "./aircraft-list";
 
 type After = { kicker: string; title: string; text: string };
 
@@ -32,12 +32,18 @@ export function HeroSky({
   label,
   hint,
   aircraftLabel,
+  dragHint,
+  specLabels,
+  locale,
 }: {
   children: ReactNode;
   after: After;
   label: string;
   hint: string;
   aircraftLabel: string;
+  dragHint: string;
+  specLabels: { length: string; span: string; height: string };
+  locale: string;
 }) {
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -216,6 +222,26 @@ export function HeroSky({
             </button>
           ))}
         </div>
+          <p className="sky-specs" aria-live="polite">
+            {(() => {
+              const sp = SPECS[aircraft];
+              const m = (n: number) => `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(n)} m`;
+              return (
+                <>
+                  <span>
+                    {m(sp.length)} {specLabels.length}
+                  </span>
+                  <span>
+                    {m(sp.span)} {specLabels.span}
+                  </span>
+                  <span>
+                    {m(sp.height)} {specLabels.height}
+                  </span>
+                  <span className="sky-drag">↻ {dragHint}</span>
+                </>
+              );
+            })()}
+          </p>
         </div>
         <div className="wrap sky-after">
           <p className="sky-kicker">{after.kicker}</p>

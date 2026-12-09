@@ -48,7 +48,7 @@ export function Finale({ kicker, children }: { kicker: string; children?: React.
       <svg className="finale-flight" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <path className="finale-trail" d="M-20 190 C 300 180, 600 120, 1140 40" pathLength={1} />
         <g className="finale-jet">
-          <path d="M18 0 L-14 -9 L-8 0 L-14 9 Z" />
+          <path d="M40 0 L14 -5 L-2 -26 L-11 -26 L-5 -5 L-24 -4 L-33 -14 L-39 -14 L-35 0 L-39 14 L-33 14 L-24 4 L-5 5 L-11 26 L-2 26 L14 5 Z" />
         </g>
       </svg>
       <div className="wrap finale-inner">
