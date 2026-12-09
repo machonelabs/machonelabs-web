@@ -5841,3 +5841,139 @@ html:not(.paged) .page-index {
 .footer-legal a {
   color: inherit;
 }
+
+/* =========================================================
+   Phones and tablets (normal scrolling). Desktop (paged) is untouched.
+   ========================================================= */
+@media (max-width: 899px) {
+  /* Free, native scrolling: no snapping between sections */
+  html:not(.paged):has(.pager) {
+    scroll-snap-type: none;
+  }
+  html:not(.paged) .pages > .page {
+    scroll-snap-align: none;
+  }
+  /* Small chapter pill: number and name on one line, out of the way */
+  html:not(.paged) .page-index {
+    --pi-size: 20px;
+    width: auto;
+    max-width: calc(100vw - 32px);
+    bottom: max(12px, env(safe-area-inset-bottom));
+    right: 12px;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+  html:not(.paged) .page-index .pi-head {
+    width: auto;
+  }
+  html:not(.paged) .page-index .pi-label {
+    max-width: 150px;
+    font-size: 10px;
+  }
+  html:not(.paged) .page-index .pi-num {
+    font-size: 20px;
+    margin: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  /* Header always readable: frosted bar, also over the opening scene */
+  html[data-intro] .header-bar,
+  .header-bar {
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    border-color: var(--line);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  /* Hero: shorter scroll, tidy aircraft controls */
+  .sky-hero {
+    height: 175vh;
+  }
+  .sky-tools .sky-picker {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-radius: 999px;
+    max-width: 100%;
+  }
+  .sky-tools .sky-picker::-webkit-scrollbar {
+    display: none;
+  }
+  .sky-tools .sky-picker-label {
+    width: auto;
+    padding: 0 8px 0 10px;
+  }
+  .sky-tools .sky-picker button {
+    flex: none;
+    min-height: 36px;
+  }
+  .sky-specs {
+    font-size: 11px;
+    row-gap: 2px;
+  }
+  .sky-specs .sky-drag {
+    display: none;
+  }
+  /* Flight plan: a vertical timeline instead of the wide trail */
+  .flight-map {
+    display: block !important;
+    aspect-ratio: auto !important;
+  }
+  .flight-map .flight-svg {
+    display: none;
+  }
+  .flight-map .flight-steps {
+    position: static !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0;
+    margin: 8px 0 0 7px;
+    padding: 0 0 0 24px;
+    border-left: 2px solid var(--line);
+  }
+  .flight-map .flight-steps > .flight-step,
+  [data-theme="dark"] .flight-map .flight-steps > .flight-step {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    width: auto !important;
+    translate: none !important;
+    transform: none !important;
+    text-align: left !important;
+    padding: 0 0 28px;
+    border: 0;
+    filter: none;
+  }
+  .flight-map .flight-step::after {
+    display: none !important;
+  }
+  .flight-map .flight-step::before {
+    content: "";
+    position: absolute;
+    left: -32px;
+    top: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: var(--bg);
+  }
+  .flight-map .flight-step h3 {
+    margin: 6px 0 6px;
+    font-size: 20px;
+  }
+  .flight-map .flight-step p {
+    max-width: none;
+  }
+  .flight-sticky {
+    padding: 88px 0 48px;
+  }
+  /* Comfortable rhythm between chapters */
+  html:not(.paged) .pages > .page {
+    scroll-margin-top: 72px;
+  }
+}
