@@ -5123,3 +5123,17 @@ html:not(.paged) .pages > .page {
 .finale-trail {
   stroke-width: 2;
 }
+
+/* Taller page number: stretched vertically, same width */
+.page-index {
+  --pi-stretch: 1.42;
+}
+.page-index .pi-num {
+  transform: scaleY(var(--pi-stretch));
+  transform-origin: 0 100%;
+  margin-top: calc(var(--pi-size) * (var(--pi-stretch) - 1) + 4px);
+  font-weight: 600;
+}
+html:not(.paged) .page-index {
+  --pi-stretch: 1.3;
+}
