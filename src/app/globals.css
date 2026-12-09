@@ -5816,9 +5816,6 @@ html:not(.paged) .page-index {
   left: auto;
   right: 20px;
 }
-.paged .consent {
-  bottom: calc(var(--pi-size, 120px) + 90px);
-}
 .consent-details {
   margin: 12px 0 0;
   padding: 10px 0 0 16px;
