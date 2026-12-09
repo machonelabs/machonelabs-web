@@ -711,7 +711,7 @@ function sr71(): Craft {
 /** Northrop Grumman B-2A Spirit: 20.9 m long, 52.12 m span, 5.1 m tall. */
 function b2(): Craft {
   const g = new THREE.Group();
-  const look = { base: "#4d525b", line: "rgba(25,28,34,0.28)", rough: 0.72 };
+  const look = { base: "#727883", line: "rgba(25,28,34,0.3)", rough: 0.62 };
   // Flying wing: straight 33° leading edge, sawtooth trailing edge.
   const teBreaks = [
     [0, -10.45],

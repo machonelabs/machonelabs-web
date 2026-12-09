@@ -650,11 +650,16 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
   // Only a press on the aircraft itself turns it; anywhere else the page behaves normally.
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
+  const hitBox = new THREE.Box3();
   const onCraft = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect();
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
-    return ray.intersectObject(craft.group, true).length > 0;
+    if (ray.intersectObject(craft.group, true).length > 0) return true;
+    // Thin silhouettes (a side-on SR-71) are hard to hit, so its bounding box counts too.
+    hitBox.setFromObject(craft.group);
+    hitBox.expandByScalar(0.08);
+    return ray.ray.intersectsBox(hitBox);
   };
   let hoverAt = 0;
   const onDown = (e: PointerEvent) => {
