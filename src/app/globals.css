@@ -5421,3 +5421,7 @@ html:not(.paged) .page-index {
   height: 1em;
   width: 0.6em;
 }
+/* Breathing room between the chapter label and the number */
+.page-index .pi-num {
+  margin-top: 16px;
+}
