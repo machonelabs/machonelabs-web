@@ -5358,3 +5358,8 @@ html:not(.paged) .page-index {
     padding-bottom: 12px;
   }
 }
+@media (max-width: 760px) {
+  .sky-stage {
+    flex-direction: column;
+  }
+}
