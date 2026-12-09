@@ -4380,3 +4380,70 @@ html:not(.paged) .page-index .pi-num {
   background: none;
   box-shadow: none;
 }
+
+/* =========================================================
+   Page number v3: chapter name on its own line, left-aligned
+   with the first digit; "/ 08" at the right of that line;
+   a big rolling number underneath.
+   ========================================================= */
+:root {
+  --pi-size: clamp(96px, 9.5vw, 164px);
+  --pi-width: calc(var(--pi-size) * 1.24);
+}
+.page-index {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  right: 28px;
+  bottom: 18px;
+  text-align: left;
+}
+.pi-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-left: calc(var(--pi-size) * 0.04);
+}
+.page-index .pi-label {
+  margin: 0;
+  max-width: none;
+  white-space: nowrap;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+}
+.page-index .pi-total {
+  order: 0;
+  padding: 0;
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.page-index .pi-num {
+  display: inline-flex;
+  font-family: inherit;
+  font-size: var(--pi-size);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.page-index .pi-digit {
+  height: 1em;
+  overflow: hidden;
+}
+.page-index .pi-strip span {
+  height: 1em;
+  line-height: 1;
+}
+/* Page content keeps clear of the number on both sides */
+.paged .page .wrap {
+  max-width: min(1240px, calc(100vw - 2 * (var(--pi-width) + 56px)));
+}
+html:not(.paged) .page-index {
+  --pi-size: 46px;
+  align-items: stretch;
+}

@@ -283,23 +283,23 @@ export function Pager({ children, ui }: { children: ReactNode; ui: UI }) {
 
       {/* Right: rolling page number + page dots */}
       <nav className={`page-index ${index > 0 ? "is-past-hero" : ""}`} aria-label={ui.nav}>
-        <div className="pi-count" aria-hidden="true">
-          <span className="pi-num">
-            {digits.map((d, k) => (
-              <span key={k} className="pi-digit">
-                <span className="pi-strip" style={{ transform: `translateY(${-d * 10}%)` }}>
-                  {Array.from({ length: 10 }, (_, n) => (
-                    <span key={n}>{n}</span>
-                  ))}
-                </span>
-              </span>
-            ))}
+        <div className="pi-head" aria-hidden="true">
+          <span className="pi-label">
+            <span key={index}>{labels[index]}</span>
           </span>
           <span className="pi-total">/ {pad(total)}</span>
         </div>
-        <p className="pi-label" aria-hidden="true">
-          <span key={index}>{labels[index]}</span>
-        </p>
+        <span className="pi-num" aria-hidden="true">
+          {digits.map((d, k) => (
+            <span key={k} className="pi-digit">
+              <span className="pi-strip" style={{ transform: `translateY(${-d * 10}%)` }}>
+                {Array.from({ length: 10 }, (_, n) => (
+                  <span key={n}>{n}</span>
+                ))}
+              </span>
+            </span>
+          ))}
+        </span>
         <ol className="pi-dots">
           {labels.map((l, i) => (
             <li key={i}>
