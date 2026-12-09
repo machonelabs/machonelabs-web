@@ -5808,3 +5808,6 @@ html:not(.paged) .page-index {
   font-weight: 600;
   letter-spacing: -0.03em;
 }
+.prose ul {
+  list-style: disc;
+}
