@@ -8,19 +8,19 @@ type UI = { scroll: string; next: string; top: string; page: string; nav: string
 
 /**
  * Box digits for the page number: drawn as thin strokes on a 60×100 grid with
- * softly rounded corners, so every number reads as a rectangle; the zero carries a slash.
+ * rounded corners, so every number reads as a rectangle; the zero carries a slash.
  */
 const DIGITS: string[] = [
-  "M5 5H55V95H5Z M17 80L43 20",
-  "M16 5H30V95 M14 95H46",
-  "M5 5H55V50H5V95H55",
-  "M5 5H55V95H5 M5 50H55",
-  "M5 5V50H55 M55 5V95",
-  "M55 5H5V50H55V95H5",
-  "M55 5H5V95H55V50H5",
-  "M5 5H55V95",
-  "M5 5H55V95H5Z M5 50H55",
-  "M55 50H5V5H55V95H5",
+  "M19 5H41A14 14 0 0 1 55 19V81A14 14 0 0 1 41 95H19A14 14 0 0 1 5 81V19A14 14 0 0 1 19 5Z M17 78L43 22",
+  "M16 5H22A8 8 0 0 1 30 13V95 M14 95H46",
+  "M5 19A14 14 0 0 1 19 5H41A14 14 0 0 1 55 19V36A14 14 0 0 1 41 50H19A14 14 0 0 0 5 64V95H55",
+  "M5 19A14 14 0 0 1 19 5H41A14 14 0 0 1 55 19V81A14 14 0 0 1 41 95H19A14 14 0 0 1 5 81 M20 50H55",
+  "M5 5V36A14 14 0 0 0 19 50H55 M55 5V95",
+  "M55 5H19A14 14 0 0 0 5 19V50H41A14 14 0 0 1 55 64V81A14 14 0 0 1 41 95H5",
+  "M55 19A14 14 0 0 0 41 5H19A14 14 0 0 0 5 19V81A14 14 0 0 0 19 95H41A14 14 0 0 0 55 81V64A14 14 0 0 0 41 50H5",
+  "M5 5H41A14 14 0 0 1 55 19V95",
+  "M19 5H41A14 14 0 0 1 55 19V81A14 14 0 0 1 41 95H19A14 14 0 0 1 5 81V19A14 14 0 0 1 19 5Z M5 50H55",
+  "M55 50H19A14 14 0 0 1 5 36V19A14 14 0 0 1 19 5H41A14 14 0 0 1 55 19V81A14 14 0 0 1 41 95H5",
 ];
 function BoxDigit({ n }: { n: number }) {
   return (
