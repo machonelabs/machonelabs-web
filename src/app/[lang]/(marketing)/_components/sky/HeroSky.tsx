@@ -33,6 +33,7 @@ export function HeroSky({
   hint,
   aircraftLabel,
   dragHint,
+  keysHint,
   specLabels,
   locale,
 }: {
@@ -42,6 +43,7 @@ export function HeroSky({
   hint: string;
   aircraftLabel: string;
   dragHint: string;
+  keysHint: { aircraft: string; navigate: string };
   specLabels: { length: string; span: string; height: string };
   locale: string;
 }) {
@@ -67,6 +69,20 @@ export function HeroSky({
       /* storage unavailable */
     }
   }, []);
+  // Keyboard: the pager sends ←/→ on the first page; step through the list without wrapping.
+  const current = useRef<AircraftKind>("raptor");
+  current.current = aircraft;
+  useEffect(() => {
+    const onKey = (e: Event) => {
+      const dir = (e as CustomEvent<{ dir: number }>).detail?.dir ?? 0;
+      const i = AIRCRAFT.findIndex((a) => a.id === current.current);
+      const j = Math.max(0, Math.min(AIRCRAFT.length - 1, i + dir));
+      if (j !== i) chooseAircraftRef.current(AIRCRAFT[j].id);
+    };
+    window.addEventListener("sky:aircraft", onKey);
+    return () => window.removeEventListener("sky:aircraft", onKey);
+  }, []);
+  const chooseAircraftRef = useRef<(k: AircraftKind) => void>(() => {});
   const chooseAircraft = (k: AircraftKind) => {
     setAircraftState(k);
     sceneApi.current?.setAircraft(k);
@@ -76,6 +92,7 @@ export function HeroSky({
       /* storage unavailable */
     }
   };
+  chooseAircraftRef.current = chooseAircraft;
 
   // Scroll progress → CSS variable (text fades) + ref (3D scene).
   useEffect(() => {
@@ -243,6 +260,16 @@ export function HeroSky({
                 </>
               );
             })()}
+          </p>
+          <p className="sky-keys" aria-hidden="true">
+            <span>
+              <kbd>←</kbd>
+              <kbd>→</kbd> {keysHint.aircraft}
+            </span>
+            <span>
+              <kbd>↑</kbd>
+              <kbd>↓</kbd> {keysHint.navigate}
+            </span>
           </p>
         </div>
         <div className="wrap sky-after">

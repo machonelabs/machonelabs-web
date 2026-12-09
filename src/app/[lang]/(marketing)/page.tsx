@@ -69,6 +69,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               hint={t.hero.scroll}
               aircraftLabel={t.hero.aircraft}
               dragHint={t.hero.drag}
+              keysHint={t.hero.keys}
               specLabels={t.hero.specs}
               locale={localeTags[lang].hreflang}
               after={{ kicker: t.hero.afterKicker, title: t.hero.afterTitle, text: t.hero.afterText }}

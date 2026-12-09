@@ -33,6 +33,7 @@ export const fr: Dict = {
     scroll: "Défilez pour franchir le mur",
     aircraft: "Appareil",
     drag: "Faites glisser l'appareil pour le voir sous tous les angles",
+    keys: { aircraft: "changer d'appareil", navigate: "changer de page" },
     specs: { length: "de long", span: "d'envergure", height: "de haut" },
     afterKicker: "Mach 1",
     afterTitle: "Lancez en semaines, pas en mois.",

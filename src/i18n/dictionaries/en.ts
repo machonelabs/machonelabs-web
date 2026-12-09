@@ -31,6 +31,7 @@ export const en = {
     scroll: "Scroll to break the barrier",
     aircraft: "Aircraft",
     drag: "Drag the aircraft to see it from any angle",
+    keys: { aircraft: "change aircraft", navigate: "move between pages" },
     specs: { length: "long", span: "wingspan", height: "tall" },
     afterKicker: "Mach 1",
     afterTitle: "Launch in weeks, not months.",

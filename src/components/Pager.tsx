@@ -239,6 +239,12 @@ export function Pager({ children, ui }: { children: ReactNode; ui: UI }) {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.closest("input, textarea, select, [contenteditable=true]") || t.isContentEditable)) return;
+      // First page: left/right switch the aircraft (no wrap-around).
+      if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && current === 0 && step[0] === 0) {
+        e.preventDefault();
+        emit("sky:aircraft", { dir: e.key === "ArrowRight" ? 1 : -1 });
+        return;
+      }
       let dir: 1 | -1 | 0 = 0;
       if (["ArrowDown", "PageDown"].includes(e.key) || (e.key === " " && !e.shiftKey)) dir = 1;
       else if (["ArrowUp", "PageUp"].includes(e.key) || (e.key === " " && e.shiftKey)) dir = -1;
@@ -293,7 +299,12 @@ export function Pager({ children, ui }: { children: ReactNode; ui: UI }) {
         e.stopPropagation();
         history.replaceState(null, "", url.pathname + url.search);
         unlockAt = 0;
-        go(0);
+        go(0, { fromBelow: false });
+        // Land on the aircraft picker (the hero's first step), not the fly-away.
+        if (step[0] !== 0) {
+          step[0] = 0;
+          emit("pager:step", { index: 0, step: 0, instant: true });
+        }
         return;
       }
       const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));

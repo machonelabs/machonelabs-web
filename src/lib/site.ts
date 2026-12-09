@@ -11,7 +11,7 @@ export const site = {
   socials: [
     { name: "LinkedIn", href: "https://www.linkedin.com/company/machonelabs" },
     { name: "Instagram", href: "https://www.instagram.com/machonelabs" },
-    { name: "YouTube", href: "https://www.youtube.com/channel/UCGiaT-361UOo3zR_Xv6ZPBw" },
+    { name: "YouTube", href: "https://www.youtube.com/@machonelabshq" },
     { name: "X", href: "https://x.com/machonelabs" },
     { name: "Email", href: "mailto:sales@machonelabs.com" },
   ],
