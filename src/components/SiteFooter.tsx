@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LogoMark } from "@/components/Logo";
 import { Socials } from "@/components/Socials";
+import { ConsentSettings } from "@/components/ConsentBanner";
 import { otherLocale } from "@/i18n/config";
 import type { Dict, Locale } from "@/i18n/types";
 import { href } from "@/lib/routes";
@@ -37,6 +38,7 @@ export function SiteFooter({ t, lang, otherHref }: { t: Dict; lang: Locale; othe
           <a href={`${home}#process`}>{t.nav.process}</a>
           <a href={`${home}#why`}>{t.nav.why}</a>
           <a href={`${home}#faq`}>{t.nav.faq}</a>
+          <Link href={href(lang, "blog")}>Blog</Link>
           <Link href={href(lang, "start")}>{t.nav.cta}</Link>
         </nav>
         <div className="footer-col">
@@ -52,6 +54,7 @@ export function SiteFooter({ t, lang, otherHref }: { t: Dict; lang: Locale; othe
         <span>
           © {new Date().getFullYear()} Mach One Labs. {t.footer.rights}
         </span>
+        <ConsentSettings label={t.consent.settings} />
         <span className="mono">YUL · 45.47°N 73.74°W</span>
       </div>
     </footer>

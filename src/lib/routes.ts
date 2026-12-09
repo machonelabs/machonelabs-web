@@ -8,6 +8,7 @@ import { site } from "@/lib/site";
 export const routes = {
   home: "",
   services: "/services",
+  blog: "/blog",
   start: "/start",
 } as const;
 

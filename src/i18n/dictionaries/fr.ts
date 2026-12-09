@@ -234,6 +234,13 @@ export const fr: Dict = {
     lead: "Parlez-nous de votre projet en une minute environ. Vous recevrez un plan suggéré tout de suite, et une vraie personne vous répondra en un jour ouvrable.",
     button: "Démarrer votre projet",
   },
+  consent: {
+    title: "Témoins (cookies)",
+    text: "Nous aimerions utiliser des témoins d'analyse (Google Analytics) pour comprendre comment les visiteurs utilisent le site et l'améliorer. Ils restent désactivés sauf si vous acceptez. Vous pouvez changer d'avis en tout temps depuis le pied de page.",
+    accept: "Accepter",
+    reject: "Refuser",
+    settings: "Paramètres des témoins",
+  },
   footer: {
     tagline: "Un studio logiciel montréalais qui franchit le mur du logiciel avec des sites web, des applications, du SaaS et de l'automatisation IA.",
     services: "Services",

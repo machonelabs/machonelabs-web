@@ -232,6 +232,13 @@ export const en = {
     lead: "Tell us about your project in about a minute. You'll get a suggested plan right away, and a real person will reply within one business day.",
     button: "Start your project",
   },
+  consent: {
+    title: "Cookies",
+    text: "We'd like to use analytics cookies (Google Analytics) to see how visitors use the site and improve it. They stay off unless you accept. You can change your choice anytime from the footer.",
+    accept: "Accept",
+    reject: "Refuse",
+    settings: "Cookie settings",
+  },
   footer: {
     tagline: "A Montreal software studio breaking software barriers with websites, apps, SaaS and AI automation.",
     services: "Services",

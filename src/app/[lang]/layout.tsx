@@ -7,6 +7,8 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { alternatesFor, absolute, href } from "@/lib/routes";
 import { PreferenceSync } from "@/components/PreferenceSync";
 import { pagedScript } from "@/lib/paged";
+import { consentScript } from "@/lib/consent";
+import { ConsentBanner } from "@/components/ConsentBanner";
 import "../globals.css";
 
 // Google Tag Manager runs on the production site only (not previews or local dev).
@@ -123,13 +125,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       <head>
         {GTM_ID && (
           <>
-            {/* Google Tag Manager */}
+            {/* Consent Mode defaults (denied until the visitor accepts), then Google Tag Manager */}
+            <script dangerouslySetInnerHTML={{ __html: consentScript }} />
             <script async src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} />
-            <script
-              dangerouslySetInnerHTML={{
-                __html: "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());",
-              }}
-            />
           </>
         )}
         <script dangerouslySetInnerHTML={{ __html: themeScript + pagedScript }} />
@@ -139,6 +137,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <PreferenceSync locale={lang} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         {children}
+        <ConsentBanner t={t.consent} />
       </body>
     </html>
   );
