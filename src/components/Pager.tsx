@@ -176,6 +176,14 @@ export function Pager({ children, ui }: { children: ReactNode; ui: UI }) {
       if (!down) fillScrub(el);
       place(opts.instant);
       setIndex(next);
+      // Keep the page in the URL (#process, #faq…) so Back, a reload or a shared link returns here.
+      try {
+        const anchor = next === 0 ? "" : el.id || el.querySelector("[id]")?.id || "";
+        const url = location.pathname + location.search + (anchor ? `#${anchor}` : "");
+        if (url !== location.pathname + location.search + location.hash) history.replaceState(history.state, "", url);
+      } catch {
+        /* history unavailable */
+      }
       emit("pager:change", { index: next, prev, el, dir: down ? 1 : -1 });
       if (down) window.setTimeout(() => playScrub(el), 260);
       if (prev !== next)
