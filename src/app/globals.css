@@ -5233,3 +5233,8 @@ html:not(.paged) .page-index {
   transform: none;
   margin-top: 0;
 }
+@media (min-width: 900px) {
+  .paged .page .flight-map.wrap {
+    margin-block: 8px 0;
+  }
+}
