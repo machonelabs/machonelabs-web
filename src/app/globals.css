@@ -4455,3 +4455,12 @@ html:not(.paged) .page-index {
   margin-right: 0;
   width: min(1240px, calc(100vw - var(--wrap-left) - var(--pi-width) - 60px));
 }
+html:not(.paged) .page-index {
+  padding: 8px 14px 6px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  text-shadow: none;
+}
