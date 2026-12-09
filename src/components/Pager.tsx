@@ -267,6 +267,16 @@ export function Pager({ children, ui }: { children: ReactNode; ui: UI }) {
     };
   }, []);
 
+  // First two pages: header blends into the scene instead of standing out.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (index < 2) root.dataset.intro = "";
+    else delete root.dataset.intro;
+    return () => {
+      delete root.dataset.intro;
+    };
+  }, [index]);
+
   const goTo = useCallback((i: number) => api.current.go(i), []);
   const total = Math.max(0, labels.length - 1);
   const last = index >= total && total > 0;
@@ -287,7 +297,6 @@ export function Pager({ children, ui }: { children: ReactNode; ui: UI }) {
           <span className="pi-label">
             <span key={index}>{labels[index]}</span>
           </span>
-          <span className="pi-total">/ {pad(total)}</span>
         </div>
         <span className="pi-num" aria-hidden="true">
           {digits.map((d, k) => (
