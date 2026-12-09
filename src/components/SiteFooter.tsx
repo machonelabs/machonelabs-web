@@ -54,7 +54,10 @@ export function SiteFooter({ t, lang, otherHref }: { t: Dict; lang: Locale; othe
         <span>
           © {new Date().getFullYear()} Mach One Labs. {t.footer.rights}
         </span>
-        <ConsentSettings label={t.consent.settings} />
+        <span className="footer-legal">
+          <Link href={href(lang, "privacy")}>{t.consent.privacy}</Link>
+          <ConsentSettings label={t.consent.settings} />
+        </span>
         <span className="mono">YUL · 45.47°N 73.74°W</span>
       </div>
     </footer>

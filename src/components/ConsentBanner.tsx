@@ -1,13 +1,25 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { openConsent, readConsent, saveConsent, type Consent } from "@/lib/consent";
 
-type T = { title: string; text: string; accept: string; reject: string; settings: string };
+type T = {
+  title: string;
+  text: string;
+  accept: string;
+  reject: string;
+  settings: string;
+  more: string;
+  less: string;
+  privacy: string;
+  details: readonly string[];
+};
 
 /** Opt-in cookie banner: nothing is measured until the visitor accepts; refusing is one click too. */
-export function ConsentBanner({ t }: { t: T }) {
+export function ConsentBanner({ t, privacyHref }: { t: T; privacyHref: string }) {
   const [open, setOpen] = useState(false);
+  const [more, setMore] = useState(false);
   useEffect(() => {
     if (!readConsent()) setOpen(true);
     const reopen = () => setOpen(true);
@@ -23,6 +35,21 @@ export function ConsentBanner({ t }: { t: T }) {
     <section className="consent glass" role="dialog" aria-modal="false" aria-labelledby="consent-title" aria-describedby="consent-text">
       <h2 id="consent-title">{t.title}</h2>
       <p id="consent-text">{t.text}</p>
+      {more && (
+        <ul id="consent-details" className="consent-details">
+          {t.details.map((d) => (
+            <li key={d}>{d}</li>
+          ))}
+        </ul>
+      )}
+      <p className="consent-links">
+        <button type="button" className="consent-link" aria-expanded={more} aria-controls="consent-details" onClick={() => setMore((m) => !m)}>
+          {more ? t.less : t.more}
+        </button>
+        <Link href={privacyHref} className="consent-link">
+          {t.privacy}
+        </Link>
+      </p>
       <div className="consent-actions">
         <button type="button" className="btn btn-line btn-sm" onClick={() => choose("denied")}>
           {t.reject}

@@ -238,6 +238,15 @@ export const en = {
     accept: "Accept",
     reject: "Refuse",
     settings: "Cookie settings",
+    more: "More info",
+    less: "Less info",
+    privacy: "Privacy policy",
+    details: [
+      "mol_consent: remembers this choice (1 year).",
+      "NEXT_LOCALE: remembers your language.",
+      "_ga, _ga_*: Google Analytics, only if you accept (up to 2 years). Pages visited, device and approximate location, to improve the site.",
+      "We never sell your data or use it for ads. Google may process it in the United States.",
+    ],
   },
   footer: {
     tagline: "A Montreal software studio breaking software barriers with websites, apps, SaaS and AI automation.",

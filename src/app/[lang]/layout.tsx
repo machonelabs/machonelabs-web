@@ -137,7 +137,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <PreferenceSync locale={lang} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         {children}
-        <ConsentBanner t={t.consent} />
+        <ConsentBanner t={t.consent} privacyHref={href(lang, "privacy")} />
       </body>
     </html>
   );

@@ -240,6 +240,15 @@ export const fr: Dict = {
     accept: "Accepter",
     reject: "Refuser",
     settings: "Paramètres des témoins",
+    more: "Plus d'infos",
+    less: "Moins d'infos",
+    privacy: "Politique de confidentialité",
+    details: [
+      "mol_consent : mémorise ce choix (1 an).",
+      "NEXT_LOCALE : mémorise votre langue.",
+      "_ga, _ga_* : Google Analytics, seulement si vous acceptez (jusqu'à 2 ans). Pages visitées, appareil et emplacement approximatif, pour améliorer le site.",
+      "Nous ne vendons jamais vos données et ne les utilisons pas pour la publicité. Google peut les traiter aux États-Unis.",
+    ],
   },
   footer: {
     tagline: "Un studio logiciel montréalais qui franchit le mur du logiciel avec des sites web, des applications, du SaaS et de l'automatisation IA.",

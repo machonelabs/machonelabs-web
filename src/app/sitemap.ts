@@ -5,7 +5,7 @@ import { SERVICE_IDS, serviceAlternates, serviceHref } from "@/lib/services";
 import { pairOf, postHref, posts } from "@/content/blog";
 import { localeTags } from "@/i18n/config";
 
-const priority: Record<RouteName, number> = { home: 1, services: 0.9, blog: 0.7, start: 0.6 };
+const priority: Record<RouteName, number> = { home: 1, services: 0.9, blog: 0.7, privacy: 0.2, start: 0.6 };
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
