@@ -93,7 +93,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
     areaServed: "Worldwide",
     availableLanguage: ["English", "French"],
     address: { "@type": "PostalAddress", addressLocality: "Montreal", addressRegion: "QC", addressCountry: "CA" },
-    sameAs: site.socials.map((s) => s.href),
+    sameAs: site.socials.filter((s) => s.href.startsWith("http")).map((s) => s.href),
   };
 
   return (

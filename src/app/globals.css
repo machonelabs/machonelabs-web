@@ -5425,3 +5425,10 @@ html:not(.paged) .page-index {
 .page-index .pi-num {
   margin-top: 16px;
 }
+
+/* Finale footer: clear space and a rule between the links and the copyright line */
+.finale .footer .wrap.footer-bottom {
+  margin-top: clamp(28px, 5vh, 48px) !important;
+  padding-top: clamp(16px, 2.4vh, 22px);
+  border-top: 1px solid var(--line);
+}

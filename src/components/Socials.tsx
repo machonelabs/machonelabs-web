@@ -29,10 +29,11 @@ function Icon({ name }: { name: SocialName }) {
           <path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z" />
         </svg>
       );
-    case "GitHub":
+    case "Email":
       return (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M12 2a10 10 0 00-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 011-2.7c-.1-.3-.5-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 015 0c1.9-1.3 2.8-1 2.8-1 .6 1.4.2 2.4.1 2.7a3.9 3.9 0 011 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.8V21c0 .3.2.6.7.5A10 10 0 0012 2z" />
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="3" />
+          <path d="M4 7l8 6 8-6" />
         </svg>
       );
   }
@@ -41,19 +42,21 @@ function Icon({ name }: { name: SocialName }) {
 export function Socials({ label }: { label: string }) {
   return (
     <ul className="socials">
-      {site.socials.map((s) => (
+      {site.socials.map((s) => {
+        const mail = s.href.startsWith("mailto:");
+        return (
         <li key={s.name}>
           <a
             className="glass social"
             href={s.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`${label} ${s.name}`}
+            {...(mail ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+            aria-label={mail ? `Email ${s.href.slice(7)}` : `${label} ${s.name}`}
           >
             <Icon name={s.name} />
           </a>
         </li>
-      ))}
+        );
+      })}
     </ul>
   );
 }
