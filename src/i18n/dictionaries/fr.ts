@@ -40,7 +40,7 @@ export const fr: Dict = {
     f2s: "Factures envoyées · CRM à jour",
   },
   story: {
-    pages: ["Mach One", "Le mur", "Le coût", "La solution", "Le plan de vol", "Ce qui change", "Pourquoi nous", "Questions", "Décollage"],
+    pages: ["Mach One", "Le mur", "Le coût", "La solution", "Le plan de vol", "Ce qui change", "Pourquoi nous", "Questions", "Décollage", "Mach One Labs"],
     ui: { scroll: "Défiler", next: "Suivant", top: "Retour en haut", page: "Page", nav: "Pages" },
     rail: "Chapitres de l'histoire",
     chapters: ["Le mur", "Le coût", "La solution", "Le plan de vol", "Ce qui change", "Pourquoi nous", "Décollage"],

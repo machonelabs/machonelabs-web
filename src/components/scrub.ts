@@ -39,6 +39,16 @@ export function playScrub(container: Element, duration = 1300) {
     });
 }
 
+/** Show scrubbed elements inside `container` fully lit, without animating. */
+export function fillScrub(container: Element) {
+  for (const it of items) {
+    if (container.contains(it.el)) {
+      it.last = 1;
+      it.el.style.setProperty("--p", "1");
+    }
+  }
+}
+
 /** Reset scrubbed elements inside `container` so they play again next visit. */
 export function resetScrub(container: Element) {
   for (const it of items) {

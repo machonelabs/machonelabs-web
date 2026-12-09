@@ -2,11 +2,32 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { PAGED_QUERY } from "@/lib/paged";
-import { playScrub, resetScrub, setPagedScrub } from "./scrub";
+import { fillScrub, playScrub, resetScrub, setPagedScrub } from "./scrub";
 
 type UI = { scroll: string; next: string; top: string; page: string; nav: string };
 
-const PAGE_MS = 1100; // page slide
+const PAGE_MS = 820; // page slide
+
+/** Blocks that play in, one after another, when a page arrives from below. */
+const PLAY_IN = [
+  ".chapter",
+  ".statement",
+  ".section-head > *",
+  ".flight-head p",
+  ".beats > li",
+  ".bento > *",
+  ".calc",
+  ".flight-map",
+  ".flight-steps > li",
+  ".ba-head",
+  ".ba-row",
+  ".promises > li",
+  ".faq-q",
+  ".faq-panel",
+  ".cta-inner > *",
+  ".footer-grid > *",
+  ".footer-bottom",
+].join(",");
 const STEP_MS = 1700; // in-page step (the hero's sound-barrier moment)
 
 /**
@@ -67,6 +88,32 @@ export function Pager({ children, ui }: { children: ReactNode; ui: UI }) {
     // ---------- Paged mode ----------
     setPagedScrub(true);
     let current = 0;
+
+    // Number the blocks on each page so they can cascade in.
+    pages.forEach((page) => {
+      let k = 0;
+      page.querySelectorAll<HTMLElement>(PLAY_IN).forEach((el) => {
+        if (el.parentElement?.closest(".pa")) return;
+        el.classList.add("pa");
+        el.style.setProperty("--k", String(Math.min(k++, 14)));
+      });
+    });
+
+    // Every page fits one screen: scale content down if it would overflow.
+    const fit = () => {
+      pages.forEach((page) => {
+        const inner = page.querySelector<HTMLElement>(".page-inner");
+        const sc = page.querySelector<HTMLElement>(".page-scroll");
+        if (!inner || !sc) return;
+        inner.style.removeProperty("zoom");
+        const cs = getComputedStyle(sc);
+        const avail = sc.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+        const need = inner.offsetHeight;
+        if (need > avail) inner.style.setProperty("zoom", String(Math.max(0.6, avail / need)));
+      });
+    };
+    fit();
+    document.fonts?.ready.then(fit);
     const steps = pages.map((p) => Math.max(1, Number(p.dataset.steps) || 1));
     const step = pages.map(() => 0);
     let unlockAt = 0;
@@ -85,6 +132,7 @@ export function Pager({ children, ui }: { children: ReactNode; ui: UI }) {
     };
 
     const go = (target: number, opts: { instant?: boolean; fromBelow?: boolean } = {}) => {
+      const dir = target > current ? 1 : -1;
       const next = Math.max(0, Math.min(pages.length - 1, target));
       if (next === current && !opts.instant) return;
       const prev = current;
@@ -99,12 +147,21 @@ export function Pager({ children, ui }: { children: ReactNode; ui: UI }) {
         step[next] = steps[next] - 1;
         emit("pager:step", { index: next, step: step[next], instant: true });
       }
+      // Content plays in only on the way down; on the way up it's already there.
+      const down = dir > 0 && !opts.instant;
+      el.classList.toggle("play", down);
+      if (!down) fillScrub(el);
       place(opts.instant);
       setIndex(next);
-      emit("pager:change", { index: next, prev, el });
-      window.setTimeout(() => playScrub(el), opts.instant ? 0 : 380);
-      if (prev !== next) window.setTimeout(() => current !== prev && resetScrub(prevEl), PAGE_MS);
-      unlockAt = performance.now() + (opts.instant ? 0 : PAGE_MS + 80);
+      emit("pager:change", { index: next, prev, el, dir: down ? 1 : -1 });
+      if (down) window.setTimeout(() => playScrub(el), 260);
+      if (prev !== next)
+        window.setTimeout(() => {
+          if (current === prev) return;
+          resetScrub(prevEl);
+          prevEl.classList.remove("play");
+        }, PAGE_MS);
+      unlockAt = performance.now() + (opts.instant ? 0 : PAGE_MS + 40);
     };
     api.current.go = (i) => go(i);
 
@@ -127,7 +184,8 @@ export function Pager({ children, ui }: { children: ReactNode; ui: UI }) {
     };
 
     /** Can the page's own content still scroll in this direction? */
-    const innerCanScroll = (dir: number) => {
+    const innerCanScroll = (dir: number): HTMLElement | null => {
+      if (dir) return null; // pages are scaled to fit, so there's nothing to scroll inside
       const sc = pages[current].querySelector<HTMLElement>(".page-scroll");
       if (!sc || sc.scrollHeight <= sc.clientHeight + 2) return null;
       if (dir > 0 && sc.scrollTop + sc.clientHeight < sc.scrollHeight - 2) return sc;
@@ -223,7 +281,10 @@ export function Pager({ children, ui }: { children: ReactNode; ui: UI }) {
     const onPagerScroll = () => {
       if (pager.scrollTop) pager.scrollTop = 0;
     };
-    const onResize = () => place(true);
+    const onResize = () => {
+      fit();
+      place(true);
+    };
     const onHash = () => {
       const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
       if (target) {
@@ -248,8 +309,8 @@ export function Pager({ children, ui }: { children: ReactNode; ui: UI }) {
     current = startAt;
     place(true);
     setIndex(startAt);
-    emit("pager:change", { index: startAt, prev: -1, el: pages[startAt] });
-    playScrub(pages[startAt]);
+    emit("pager:change", { index: startAt, prev: -1, el: pages[startAt], dir: -1 });
+    fillScrub(pages[startAt]);
 
     return () => {
       mq.removeEventListener("change", onMq);

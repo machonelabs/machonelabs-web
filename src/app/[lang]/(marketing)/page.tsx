@@ -14,12 +14,13 @@ import { FlightPath } from "./_components/FlightPath";
 import { BusyworkCalculator } from "./_components/BusyworkCalculator";
 import { HeroSky } from "./_components/sky/HeroSky";
 import { WallStory } from "./_components/WallStory";
+import { FaqTabs } from "./_components/FaqTabs";
+import { Finale } from "./_components/Finale";
 import { BeforeAfter } from "./_components/BeforeAfter";
 import { Chapter } from "@/components/Chapter";
 import { Pager } from "@/components/Pager";
 import { Page } from "@/components/Page";
 import { ScrollText } from "@/components/ScrollText";
-import { SmoothScroll } from "@/components/SmoothScroll";
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -163,17 +164,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                     .
                   </p>
                 </Reveal>
-                <div className="faq-list">
-                  {t.faq.items.map((f) => (
-                    <details key={f.q} className="faq">
-                      <summary>
-                        {f.q}
-                        <span className="faq-icon" aria-hidden="true" />
-                      </summary>
-                      <p>{f.a}</p>
-                    </details>
-                  ))}
-                </div>
+                <FaqTabs items={t.faq.items} />
               </div>
             </section>
           </Page>
@@ -202,56 +193,54 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 </div>
               </Reveal>
             </section>
+          </Page>
+          <Page label={t.story.pages[9]}>
+            <Finale kicker={`${t.hero.l1} ${t.hero.l2}`}>
           <footer className="footer" role="contentinfo">
-            <div className="wrap footer-grid">
-              <div className="footer-brand">
-                <Link href={href(lang)} className="brand" aria-label={t.nav.home}>
-                  <LogoMark size={30} />
-                  <span>Mach One Labs</span>
-                </Link>
-                <p className="muted">{t.footer.tagline}</p>
-                <Socials label={t.footer.social} />
-              </div>
-              <nav aria-label={t.footer.services} className="footer-col">
-                <h2>{t.footer.services}</h2>
-                {t.footer.serviceLinks.map((s) => (
-                  <a key={s} href="#services">
-                    {s}
+              <div className="wrap footer-grid">
+                <div className="footer-brand">
+                  <Link href={href(lang)} className="brand" aria-label={t.nav.home}>
+                    <LogoMark size={30} />
+                    <span>Mach One Labs</span>
+                  </Link>
+                  <p className="muted">{t.footer.tagline}</p>
+                  <Socials label={t.footer.social} />
+                </div>
+                <nav aria-label={t.footer.services} className="footer-col">
+                  <h2>{t.footer.services}</h2>
+                  {t.footer.serviceLinks.map((s) => (
+                    <a key={s} href="#services">
+                      {s}
+                    </a>
+                  ))}
+                </nav>
+                <nav aria-label={t.footer.company} className="footer-col">
+                  <h2>{t.footer.company}</h2>
+                  <a href="#process">{t.nav.process}</a>
+                  <a href="#why">{t.nav.why}</a>
+                  <a href="#faq">{t.nav.faq}</a>
+                  <Link href={start}>{t.nav.cta}</Link>
+                </nav>
+                <div className="footer-col">
+                  <h2>{t.footer.contact}</h2>
+                  <a href={`mailto:${site.email}`}>{site.email}</a>
+                  <span className="muted">{t.footer.location}</span>
+                  <a href={href(other)} hrefLang={other}>
+                    {t.nav.lang}
                   </a>
-                ))}
-              </nav>
-              <nav aria-label={t.footer.company} className="footer-col">
-                <h2>{t.footer.company}</h2>
-                <a href="#process">{t.nav.process}</a>
-                <a href="#why">{t.nav.why}</a>
-                <a href="#faq">{t.nav.faq}</a>
-                <Link href={start}>{t.nav.cta}</Link>
-              </nav>
-              <div className="footer-col">
-                <h2>{t.footer.contact}</h2>
-                <a href={`mailto:${site.email}`}>{site.email}</a>
-                <span className="muted">{t.footer.location}</span>
-                <a href={href(other)} hrefLang={other}>
-                  {t.nav.lang}
-                </a>
+                </div>
               </div>
-            </div>
-            <div className="wrap footer-bottom">
-              <span>
-                © {new Date().getFullYear()} Mach One Labs. {t.footer.rights}
-              </span>
-              <span className="mono">YUL · 45.47°N 73.74°W</span>
-            </div>
-            <svg className="footer-word" viewBox="0 0 1200 150" aria-hidden="true" focusable="false">
-              <text x="600" y="128" textAnchor="middle" textLength="1180" lengthAdjust="spacingAndGlyphs">
-                MACH ONE LABS
-              </text>
-            </svg>
+              <div className="wrap footer-bottom">
+                <span>
+                  © {new Date().getFullYear()} Mach One Labs. {t.footer.rights}
+                </span>
+                <span className="mono">YUL · 45.47°N 73.74°W</span>
+              </div>
           </footer>
+            </Finale>
           </Page>
         </main>
       </Pager>
-      <SmoothScroll />
     </>
   );
 }

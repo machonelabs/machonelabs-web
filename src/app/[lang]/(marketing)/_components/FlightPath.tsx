@@ -56,8 +56,8 @@ export function FlightPath({ t, chapter, statement }: { t: Dict["process"]; chap
       setP(0);
       place(0);
       const onChange = (e: Event) => {
-        const el = (e as CustomEvent<{ el: HTMLElement }>).detail.el;
-        if (el.contains(section)) run(1, 2600, 450);
+        const { el, dir } = (e as CustomEvent<{ el: HTMLElement; dir: number }>).detail;
+        if (el.contains(section)) run(1, dir > 0 ? 2200 : 1, dir > 0 ? 350 : 0);
         else if (shown > 0) run(0, 10, 1100);
       };
       window.addEventListener("pager:change", onChange);

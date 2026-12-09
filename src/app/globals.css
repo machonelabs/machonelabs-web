@@ -4547,3 +4547,426 @@ html[data-intro] .header-bar .theme-toggle {
   border-color: color-mix(in srgb, var(--ink) 18%, transparent);
   box-shadow: none;
 }
+
+/* =========================================================
+   Round 5: snappier paging, play-in content, finale, FAQ picker
+   ========================================================= */
+
+/* Quicker, smoother page change */
+.paged .pager-track {
+  transition: transform 0.82s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.paged .page-inner,
+.paged .sky-stage {
+  transition: translate 0.95s cubic-bezier(0.65, 0, 0.35, 1), scale 0.95s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.paged .page::after {
+  transition: opacity 0.8s ease;
+}
+/* Pages always fit (content is scaled if needed), so nothing scrolls inside */
+.paged .page-scroll {
+  overflow: hidden;
+}
+
+/* In paged mode the pager drives entrances, not on-scroll reveals */
+.paged .reveal,
+.paged .reveal.is-shown {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+.paged .reveal:not(.is-shown) .h2,
+.paged .reveal:not(.is-shown) .cta-title {
+  clip-path: none;
+  translate: none;
+}
+.paged .reveal:not(.is-shown) .chapter-line,
+.paged .reveal:not(.is-shown) .calc-chart .bar {
+  transform: none;
+}
+
+/* Play-in: blocks rise in one after another when a page arrives from above */
+.paged .page.play .pa {
+  animation: paIn 0.8s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+  animation-delay: calc(var(--k, 0) * 65ms + 140ms);
+}
+@keyframes paIn {
+  from {
+    opacity: 0;
+    translate: 0 34px;
+  }
+}
+.paged .page.play .chapter-line {
+  animation: lineIn 0.9s cubic-bezier(0.2, 0.75, 0.2, 1) 0.25s both;
+}
+@keyframes lineIn {
+  from {
+    transform: scaleX(0);
+  }
+}
+.paged .page.play .statement.pa,
+.paged .page.play .h2 {
+  animation-name: maskIn;
+  animation-duration: 1s;
+}
+@keyframes maskIn {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    translate: 0 0.4em;
+  }
+  to {
+    clip-path: inset(-0.2em -0.2em -0.35em -0.2em);
+  }
+}
+.paged .page.play .calc-chart .bar {
+  animation: barIn 0.9s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+  animation-delay: calc(var(--m, 0) * 45ms + 500ms);
+}
+@keyframes barIn {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* Page number hugs the right edge */
+.page-index {
+  width: var(--pi-width);
+  right: 22px;
+}
+.paged .page .wrap {
+  width: min(1240px, calc(100vw - var(--wrap-left) - var(--pi-width) - 44px));
+}
+
+/* Hero: jet further left (scene), scroll hint well clear of the copy */
+.sky-hint {
+  bottom: 14px;
+  gap: 6px;
+}
+.sky-hint i {
+  height: 22px;
+}
+.paged .sky-copy {
+  padding-top: 0;
+  margin-top: -5vh;
+}
+
+/* Header links: dim white (dim ink in light theme) */
+.nav-desktop a {
+  color: color-mix(in srgb, var(--ink) 68%, transparent);
+}
+.nav-desktop a:hover {
+  color: var(--ink);
+}
+
+/* CTA page (no longer the last page) keeps clear of the side rails */
+.paged .cta {
+  margin-inline: 0;
+  padding: clamp(56px, 10vh, 110px) 0;
+}
+
+/* ---------- FAQ: question picker ---------- */
+.faq-grid {
+  display: block;
+}
+.faq-tabs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: var(--gap-col);
+  align-items: start;
+}
+.faq-qs {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+.faq-q {
+  display: grid;
+  grid-template-columns: 44px 1fr 24px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 15px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: clamp(15px, 1.25vw, 17.5px);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.3s ease;
+}
+.faq-q::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+.faq-q-n {
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.faq-q-arrow {
+  opacity: 0;
+  translate: -8px 0;
+  color: var(--accent-ink);
+  transition: opacity 0.3s ease, translate 0.3s ease;
+}
+.faq-q:hover,
+.faq-q.is-active {
+  color: var(--ink);
+}
+.faq-q.is-active::before {
+  transform: scaleX(1);
+}
+.faq-q.is-active .faq-q-n {
+  color: var(--accent-ink);
+}
+.faq-q.is-active .faq-q-arrow {
+  opacity: 1;
+  translate: 0 0;
+}
+.faq-q:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.faq-panel {
+  position: relative;
+  min-height: 300px;
+  padding: 28px 0 0 clamp(20px, 2.5vw, 36px);
+  border-left: 1px solid var(--line);
+}
+.faq-panel-n {
+  display: block;
+  font-size: clamp(64px, 7vw, 112px);
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.faq-panel-q {
+  margin: 18px 0 0;
+  font-size: clamp(20px, 1.9vw, 28px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  animation: faqIn 0.55s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+.faq-panel-a {
+  margin: 14px 0 0;
+  max-width: 46ch;
+  font-size: clamp(16px, 1.3vw, 18px);
+  line-height: 1.6;
+  color: var(--muted);
+  animation: faqIn 0.55s cubic-bezier(0.2, 0.75, 0.2, 1) 0.08s both;
+}
+@keyframes faqIn {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+/* ---------- Finale: the company name ---------- */
+.finale {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.finale-flight {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -40px;
+  width: 100%;
+  height: 220px;
+  overflow: visible;
+  pointer-events: none;
+}
+.finale-trail {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+.finale-jet path {
+  fill: var(--ink);
+}
+.finale-jet {
+  offset-path: path("M-20 190 C 300 180, 600 120, 1220 30");
+  offset-rotate: auto;
+  offset-distance: 0%;
+  opacity: 0;
+}
+.finale-kicker {
+  margin: 0 0 18px;
+  font-family: var(--font-mono), monospace;
+  font-size: 12.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+.wordmark {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(64px, 11.5vw, 196px);
+  font-weight: 700;
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+  color: var(--ink);
+}
+.wm-line {
+  display: block;
+  white-space: nowrap;
+}
+.wm-l {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+  vertical-align: top;
+}
+.wm-l > span {
+  display: inline-block;
+}
+.wm-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ink);
+}
+/* light sweep across the name */
+.wm-solid .wm-l > span {
+  background: linear-gradient(100deg, var(--ink) 0%, var(--ink) 40%, var(--accent) 50%, var(--ink) 60%, var(--ink) 100%);
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.finale .footer {
+  width: 100%;
+  margin-top: clamp(28px, 6vh, 64px);
+  padding-top: clamp(20px, 3vh, 32px);
+  border-top: 1px solid var(--line);
+  overflow: visible;
+}
+.finale .footer .wrap {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0;
+}
+.finale .footer-bottom {
+  padding-bottom: 0;
+}
+
+/* Animation: runs when the finale arrives (.go) */
+.finale.go .wm-l > span {
+  animation: wmRise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 45ms + 120ms);
+}
+@keyframes wmRise {
+  from {
+    translate: 0 105%;
+  }
+}
+.finale.go .wm-solid .wm-l > span {
+  animation: wmRise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both, wmSweep 1.6s ease-in-out both;
+  animation-delay: calc(var(--i) * 45ms + 120ms), 1.6s;
+}
+@keyframes wmSweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+.finale.go .finale-kicker {
+  animation: paIn 0.8s cubic-bezier(0.2, 0.75, 0.2, 1) 0.05s both;
+}
+.finale.go .finale-trail {
+  animation: trailDraw 1.5s cubic-bezier(0.55, 0, 0.3, 1) 0.9s both;
+}
+@keyframes trailDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.finale.go .finale-jet {
+  animation: jetFly 1.5s cubic-bezier(0.55, 0, 0.3, 1) 0.9s both;
+}
+@keyframes jetFly {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+.finale.go .footer {
+  animation: paIn 0.8s cubic-bezier(0.2, 0.75, 0.2, 1) 1.1s both;
+}
+.finale.instant,
+.finale.instant * {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+}
+.finale.instant .finale-trail {
+  stroke-dashoffset: 0;
+}
+
+/* Phones / normal scrolling: snap to the nearest page when scrolling stops */
+html:not(.paged):has(.pager) {
+  scroll-snap-type: y proximity;
+}
+html:not(.paged) .pages > .page {
+  scroll-snap-align: start;
+}
+
+@media (max-width: 900px) {
+  .faq-tabs {
+    grid-template-columns: 1fr;
+  }
+  .faq-panel {
+    min-height: 0;
+    padding: 20px 0 0;
+    border-left: 0;
+  }
+  .faq-panel-n {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .finale .wm-l > span,
+  .finale-jet,
+  .finale-trail {
+    animation: none !important;
+  }
+  .finale-trail {
+    stroke-dashoffset: 0;
+  }
+}
