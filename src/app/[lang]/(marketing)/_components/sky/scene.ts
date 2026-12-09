@@ -166,7 +166,7 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
   let swapAt = -1e9;
 
   // Afterburner: additive cone that grows with speed.
-  const burnUniforms = { uPower: { value: 0.2 }, uTime: { value: 0 } };
+  const burnUniforms = { uPower: { value: 0.2 }, uTime: { value: 0 }, uHot: { value: 1 } };
   const burnGeo = new THREE.ConeGeometry(0.2, 1.8, 32, 1, true);
   const burnMat = new THREE.ShaderMaterial({
     uniforms: burnUniforms,
@@ -182,7 +182,7 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }`,
     fragmentShader: /* glsl */ `
-      uniform float uPower; uniform float uTime;
+      uniform float uPower; uniform float uTime; uniform float uHot;
       varying float vT; varying float vA;
       void main() {
         float t = 1.0 - vT;
@@ -190,11 +190,50 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
         float diamonds = 0.75 + 0.25 * sin(vT * 26.0 - uTime * 30.0);
         float a = pow(t, 1.6) * uPower * flick * diamonds;
         vec3 col = mix(vec3(1.0, 0.35, 0.08), vec3(1.0, 0.9, 0.7), pow(t, 4.0));
+        // Subsonic jets (no afterburner): a pale, shimmering heat plume instead of a flame.
+        col = mix(vec3(0.78, 0.84, 0.95) * (0.8 + 0.2 * sin(vT * 40.0 - uTime * 50.0)), col, uHot);
+        a *= mix(0.42, 1.0, uHot);
         gl_FragColor = vec4(col * a, a);
       }`,
   });
+  // Wingtip vortices: thin condensation trails that stretch out as the aircraft speeds up.
+  const trailUniforms = { uAmt: { value: 0 }, uTime: { value: 0 }, uTint: { value: new THREE.Color(0xffffff) } };
+  const trailGeo = new THREE.CylinderGeometry(1, 1, 1, 10, 1, true);
+  trailGeo.rotateZ(Math.PI / 2);
+  trailGeo.translate(-0.5, 0, 0); // spans x from 0 (wingtip) to -1 (far end)
+  const trailMat = new THREE.ShaderMaterial({
+    uniforms: trailUniforms,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    vertexShader: /* glsl */ `
+      varying float vT;
+      void main() {
+        vT = -position.x;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform float uAmt; uniform float uTime; uniform vec3 uTint;
+      varying float vT;
+      void main() {
+        float a = uAmt * smoothstep(0.0, 0.04, vT) * pow(1.0 - vT, 1.6) * (0.8 + 0.2 * sin(vT * 60.0 - uTime * 25.0));
+        gl_FragColor = vec4(uTint, a * 0.75);
+        #include <colorspace_fragment>
+      }`,
+  });
+  let trails: THREE.Mesh[] = [];
   let burners: { mesh: THREE.Mesh; pos: THREE.Vector3; size: number }[] = [];
   const mountBurners = () => {
+    for (const t of trails) orbit.remove(t);
+    trails = craft.tips.map((p) => {
+      const m = new THREE.Mesh(trailGeo, trailMat);
+      m.position.copy(p);
+      m.renderOrder = 2;
+      m.visible = false;
+      orbit.add(m);
+      return m;
+    });
+    burnUniforms.uHot.value = craft.exhaust === "afterburner" ? 1 : 0;
     for (const b of burners) orbit.remove(b.mesh);
     burners = craft.engines.map((e) => {
       const m = new THREE.Mesh(burnGeo, burnMat);
@@ -568,6 +607,15 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
       b.mesh.position.set(b.pos.x - 0.9 * b.size * flame, b.pos.y, b.pos.z);
     }
 
+    // Wingtip vortices
+    const vortex = smooth(0.1, 0.45, p);
+    trailUniforms.uAmt.value = vortex;
+    trailUniforms.uTime.value = t;
+    for (const m of trails) {
+      m.visible = vortex > 0.01;
+      m.scale.set(0.6 + vortex * 7, 0.02 + vortex * 0.025, 0.02 + vortex * 0.025);
+    }
+
     // Vapor cone
     let amt = TUNE.cone >= 0 ? TUNE.cone : p < 0.5 ? smooth(0.3, 0.49, p) : Math.max(0, 1 - boomAge / 0.45);
     if (!Number.isFinite(amt)) amt = 0;
@@ -599,8 +647,18 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
 
   // ---------- Drag to orbit (mouse, pen or touch) ----------
   const view = { yaw: 0, pitch: 0, vYaw: 0, vPitch: 0, dragging: false, x: 0, y: 0 };
+  // Only a press on the aircraft itself turns it; anywhere else the page behaves normally.
+  const ray = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  const onCraft = (e: PointerEvent) => {
+    const r = canvas.getBoundingClientRect();
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    return ray.intersectObject(craft.group, true).length > 0;
+  };
+  let hoverAt = 0;
   const onDown = (e: PointerEvent) => {
-    if (e.button !== 0 || still) return;
+    if (e.button !== 0 || still || !onCraft(e)) return;
     view.dragging = true;
     view.x = e.clientX;
     view.y = e.clientY;
@@ -609,7 +667,13 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
     canvas.classList.add("is-dragging");
   };
   const onMove = (e: PointerEvent) => {
-    if (!view.dragging) return;
+    if (!view.dragging) {
+      if (e.pointerType === "mouse" && !still && e.timeStamp - hoverAt > 60) {
+        hoverAt = e.timeStamp;
+        canvas.classList.toggle("is-over", onCraft(e));
+      }
+      return;
+    }
     const dx = e.clientX - view.x;
     const dy = e.clientY - view.y;
     view.x = e.clientX;
@@ -633,6 +697,8 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
   canvas.addEventListener("pointermove", onMove);
   canvas.addEventListener("pointerup", onUp);
   canvas.addEventListener("pointercancel", onUp);
+  const onLeave = () => canvas.classList.remove("is-over");
+  canvas.addEventListener("pointerleave", onLeave);
 
   // ---------- Loop ----------
   let raf = 0;
@@ -695,6 +761,7 @@ export async function createSky(canvas: HTMLCanvasElement, opts: SkyOptions): Pr
     canvas.removeEventListener("pointermove", onMove);
     canvas.removeEventListener("pointerup", onUp);
     canvas.removeEventListener("pointercancel", onUp);
+    canvas.removeEventListener("pointerleave", onLeave);
     craft.dispose();
     io.disconnect();
     ro.disconnect();

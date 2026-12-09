@@ -48,7 +48,12 @@ export function Finale({ kicker, children }: { kicker: string; children?: React.
       <svg className="finale-flight" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <path className="finale-trail" d="M-20 190 C 300 180, 600 120, 1140 40" pathLength={1} />
         <g className="finale-jet">
-          <path d="M40 0 L14 -5 L-2 -26 L-11 -26 L-5 -5 L-24 -4 L-33 -14 L-39 -14 L-35 0 L-39 14 L-33 14 L-24 4 L-5 5 L-11 26 L-2 26 L14 5 Z" />
+          {/* The Mach One Labs mark: arrowhead with its shock lines, nose on the trail */}
+          <g transform="scale(1.35) translate(-58 -32)">
+            <path className="fj-shock" d="M58 32 L6 4 M58 32 L6 60" strokeWidth="2.5" opacity="0.4" />
+            <path className="fj-shock" d="M58 32 L8 11 M58 32 L8 53" strokeWidth="3" opacity="0.85" />
+            <path className="fj-head" d="M60 32 L26 20 L33 32 L26 44 Z" />
+          </g>
         </g>
       </svg>
       <div className="wrap finale-inner">

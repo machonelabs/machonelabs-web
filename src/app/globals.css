@@ -5363,3 +5363,33 @@ html:not(.paged) .page-index {
     flex-direction: column;
   }
 }
+
+/* Finale: the logo mark flies the trail */
+.finale-jet .fj-shock {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+}
+.finale-jet .fj-head {
+  fill: var(--accent);
+  stroke: none;
+}
+
+/* Page numbers: Geist Mono ExtraBold — boxy digits with a slashed zero */
+.page-index .pi-num {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-weight: 800;
+  font-feature-settings: "tnum" 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The grab cursor only shows over the aircraft itself */
+.sky-canvas {
+  cursor: default;
+}
+.sky-canvas.is-over {
+  cursor: grab;
+}
+.sky-canvas.is-dragging {
+  cursor: grabbing;
+}
