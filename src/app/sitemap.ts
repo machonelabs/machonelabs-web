@@ -20,7 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       alternates: { languages: abs(serviceAlternates(locale, id).languages) },
     })),
   );
-  const pages = (Object.keys(routes) as RouteName[]).flatMap((route) =>
+  const pages = (Object.keys(routes) as RouteName[]).filter((r) => r !== "start").flatMap((route) =>
     locales.map((locale) => {
       const { languages } = alternatesFor(locale, route);
       return {

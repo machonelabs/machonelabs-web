@@ -112,8 +112,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       {
         "@type": "WebSite",
         "@id": `${site.url}/#website`,
-        url: site.url,
+        url: `${site.url}/`,
         name: site.name,
+        alternateName: ["MachOneLabs", "machonelabs", "machonelabs.com"],
         inLanguage: ["en-CA", "fr-CA"],
         publisher: { "@id": org },
       },

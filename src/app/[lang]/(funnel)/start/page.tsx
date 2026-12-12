@@ -16,6 +16,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/start">): 
     title: t.meta.startTitle,
     description: t.meta.startDescription,
     alternates: alternatesFor(lang, "start"),
+    // A form step, not a landing page: keep it out of search results so the homepage represents the brand.
+    robots: { index: false, follow: true },
   };
 }
 
