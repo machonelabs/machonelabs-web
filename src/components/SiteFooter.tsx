@@ -40,7 +40,7 @@ export function SiteFooter({ t, lang, otherHref }: { t: Dict; lang: Locale; othe
           <a href={`${home}#faq`}>{t.nav.faq}</a>
           <Link href={href(lang, "blog")}>Blog</Link>
           {/* Our own product. A followed link from this domain helps it rank for its name. */}
-          <a href="https://sidebyside.machonelabs.com/">Side by Side Photobooth</a>
+          <a href="https://sidebyside.machonelabs.com/">Side by Side Booth</a>
           <Link href={href(lang, "start")}>{t.nav.cta}</Link>
         </nav>
         <div className="footer-col">
